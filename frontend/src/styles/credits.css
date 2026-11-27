@@ -1,0 +1,17 @@
+.credits { display: grid; gap: .75rem; }
+
+.credits-box { border: 1px solid #8884; border-radius: 6px; }
+
+.credits-head { display: flex; justify-content: space-between; align-items: center; padding: .4rem .6rem; background: #8882; font-weight: 600; border-radius: 6px 6px 0 0; }
+
+.credits-scroll { overflow-x: auto; }
+
+.credits-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+
+.credits-table th { text-align: left; font-size: .85rem; padding: .35rem .5rem; opacity: .8; }
+
+.credits-table td { padding: .2rem .35rem; }
+
+.credits-table input, .credits-table select { width: 100%; box-sizing: border-box; }
+
+.credits-empty { margin: 0; padding: .75rem; text-align: center; opacity: .6; }

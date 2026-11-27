@@ -1,0 +1,47 @@
+.modal.account { display: grid; width: min(760px, 100%); height: min(640px, 92vh); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .6rem; }
+.acc-tabs { display: flex; gap: .25rem; border-bottom: 1px solid #8884; }
+.acc-tab { padding: .5rem 1rem; border: none; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; background: none; color: inherit; cursor: pointer; font: inherit; }
+.acc-tab:hover { background: #8882; }
+.acc-tab.active { border-bottom-color: #4f46e5; font-weight: 700; }
+.acc-body { display: grid; align-content: start; gap: .9rem; min-height: 0; overflow: auto; padding: .25rem .25rem .5rem; }
+.acc-row { display: grid; gap: .3rem; }
+.acc-row > label { font-weight: 600; font-size: .9rem; }
+.acc-row input:not([type="checkbox"]), .acc-row select { max-width: 28rem; }
+.acc-section { display: grid; gap: .6rem; padding: .9rem 1rem; border: 1px solid #8884; border-radius: 8px; }
+.acc-section h3 { margin: 0; font-size: 1.05rem; }
+.acc-section p { margin: 0; }
+.acc-avatar { display: flex; align-items: center; gap: 1.25rem; }
+.acc-photo { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.acc-initials { display: grid; place-items: center; font-size: 2rem; font-weight: 700; color: #fff; background: #4f46e5; }
+.acc-avatar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.acc-avatar-actions .acc-hint { flex-basis: 100%; }
+.acc-check { display: flex; align-items: flex-start; gap: .5rem; }
+.acc-hint { margin: .2rem 0 0; font-size: .85rem; opacity: .7; }
+.acc-warn { margin: .4rem 0 0; padding: .5rem .75rem; font-size: .88rem; border: 1px solid #f59e0b88; border-radius: 6px; background: #f59e0b22; }
+.acc-ok { color: #16a34a; font-size: .9rem; }
+.acc-badge { display: inline-block; padding: .15rem .7rem; font-weight: 700; border: 1px solid #8886; border-radius: 999px; background: #8882; }
+.acc-meter { display: flex; height: 14px; overflow: hidden; border-radius: 7px; background: #8883; }
+.acc-legend { display: grid; gap: .3rem; }
+.acc-legend-row { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: .6rem; }
+.acc-dot { width: 12px; height: 12px; border-radius: 3px; }
+.acc-total { padding-top: .3rem; border-top: 1px solid #8884; }
+.acc-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.acc-foot .row { display: flex; gap: .5rem; flex: none; }
+
+/* Gestione Account su telefono: finestra entro lo schermo e pulsanti in fondo su più righe */
+@media (max-width: 700px) {
+  .modal.account { height: 92dvh; }
+  .acc-tab { flex: 1 1 0; padding: .5rem .4rem; }
+  .acc-foot { flex-wrap: wrap; gap: .5rem; }
+  .acc-foot > * { flex: 1 1 100%; }
+  .acc-foot .row { flex: 1 1 100%; flex-wrap: wrap; }
+  .acc-foot .row button { flex: 1 1 calc(50% - .25rem); }
+  .acc-foot button { min-height: 44px; }
+}
+
+/* Scheda «Utenti» di Gestione Account */
+.usr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.usr-item { display: grid; justify-content: stretch; gap: .5rem; padding: .6rem .75rem; border: 1px solid #8884; border-radius: 8px; }
+.usr-name { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; min-width: 0; overflow-wrap: anywhere; }
+.usr-actions, .usr-reset { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.usr-reset .acc-row { flex: 1 1 12rem; }

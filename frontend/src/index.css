@@ -1,0 +1,24 @@
+@import './styles/base.css';
+@import './styles/covers.css';
+@import './styles/collection.css';
+@import './styles/menus.css';
+@import './styles/form.css';
+@import './styles/credits.css';
+@import './styles/stories.css';
+@import './styles/menubar.css';
+@import './styles/listmanager.css';
+@import './styles/filter.css';
+@import './styles/help.css';
+@import './styles/stats.css';
+@import './styles/settings.css';
+@import './styles/account.css';
+@import './styles/translate.css';
+@import './styles/print.css';
+@import './styles/mobilemenu.css';
+/* i campi non devono mai essere più larghi della loro colonna */
+.cf-item { grid-template-columns: minmax(0, 1fr); }
+.cf-item input:not([type="checkbox"]):not([type="radio"]),
+.cf-item select,
+.cf-item textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.date3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr); }
+.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

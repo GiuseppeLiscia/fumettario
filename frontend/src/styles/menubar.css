@@ -1,0 +1,24 @@
+.menubar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .1rem; height: 2.1rem; box-sizing: border-box; padding: 0 .5rem; background: #8882; border-bottom: 1px solid #8884; }
+.menu-top { position: relative; }
+.menubar > .menu-top > button { padding: .3rem .75rem; border: none; border-radius: 0; background: none; color: inherit; }
+.menubar button:hover:not(:disabled), .menubar button.open { background: #4f46e5; color: #fff; }
+.menubar button:disabled { opacity: .45; cursor: default; }
+.menu-info { margin-left: auto; font-size: .85rem; opacity: .75; }
+
+.menu-drop { position: absolute; top: 100%; left: 0; z-index: 40; min-width: 290px; padding: .25rem 0; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 0 0 6px 6px; box-shadow: 0 8px 24px #0006; }
+.menu-drop button { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .45rem .9rem; border: none; border-radius: 0; background: none; color: inherit; text-align: left; }
+.menu-drop .ico { width: 1.3rem; text-align: center; }
+.menu-drop .kbd { margin-left: auto; opacity: .6; font-size: .8rem; }
+.menu-drop hr { border: none; border-top: 1px solid #8884; margin: .25rem 0; }
+
+.modal.small { width: min(460px, 100%); }
+.menu-sub-wrap { position: relative; }
+.menu-sub { display: none; position: absolute; left: 100%; top: 0; z-index: 41; min-width: 320px; padding: .25rem 0; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 6px; box-shadow: 0 8px 24px #0006; }
+.menu-sub-wrap:hover > .menu-sub, .menu-sub-wrap:focus-within > .menu-sub { display: block; }
+.menu-sub .menu-sub { z-index: 42; min-width: 240px; }
+.import-opts { display: grid; gap: .3rem; margin: 0; padding: .5rem .75rem; border: 1px solid #8884; border-radius: 6px; }
+.import-opts legend { padding: 0 .3rem; font-size: .85rem; font-weight: 600; }
+.import-opts label { display: flex; gap: .5rem; align-items: center; font-size: .92rem; }
+.import-report ul { margin: .25rem 0 .5rem; padding-left: 1.2rem; }
+.import-report li { display: list-item; padding: 0; border: none; }
+.danger { color: #dc2626; }

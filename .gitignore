@@ -1,0 +1,24 @@
+# dati personali e file generati
+/data/
+*.db
+*.sqlite3
+*.fumettario
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/build/
+backend/dist/
+backend/*.spec
+
+# Node
+node_modules/
+/frontend/dist/
+
+# installatore
+release/
+
+# segreti
+.env

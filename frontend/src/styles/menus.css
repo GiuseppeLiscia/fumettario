@@ -1,0 +1,38 @@
+.ctx { position: fixed; z-index: 20; min-width: 260px; padding-bottom: .25rem; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 6px; box-shadow: 0 8px 24px #0006; }
+
+.ctx-head { padding: .45rem .75rem; font-weight: 600; background: #8883; border-radius: 6px 6px 0 0; }
+
+.ctx button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .45rem .75rem; border: none; border-radius: 0; background: none; color: inherit; text-align: left; }
+
+.ctx button:hover:not(:disabled) { background: #4f46e5; color: #fff; }
+
+.ctx button:disabled { opacity: .45; cursor: default; }
+
+.ctx .ico { width: 1.3rem; text-align: center; }
+
+.ctx .kbd { margin-left: auto; opacity: .6; font-size: .8rem; }
+
+.ctx hr { border: none; border-top: 1px solid #8884; margin: .25rem 0; }
+
+.ctx .sub-wrap { position: relative; }
+
+.ctx .submenu { position: absolute; top: 0; left: 100%; min-width: 190px; padding: .25rem 0; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 6px; box-shadow: 0 8px 24px #0006; }
+
+.ctx .submenu.flip { left: auto; right: 100%; }
+
+.menu-wrap { position: relative; }
+
+.menu-pop { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 220px; padding: .25rem 0; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 6px; box-shadow: 0 8px 24px #0006; }
+
+.menu-pop button { display: block; width: 100%; padding: .45rem .75rem; border: none; border-radius: 0; background: none; color: inherit; text-align: left; }
+
+.menu-pop button:hover { background: #4f46e5; color: #fff; }
+
+.menu-sub-wrap { position: relative; }
+
+.menu-sub-wrap > button::after { content: '▸'; margin-left: auto; padding-left: 1rem; opacity: .7; }
+
+.menu-sub { display: none; position: absolute; top: 0; left: 100%; min-width: 11rem; padding: .25rem 0; z-index: 70;
+  background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 6px; box-shadow: 0 6px 18px #0005; }
+  
+.menu-sub-wrap:hover > .menu-sub, .menu-sub-wrap:focus-within > .menu-sub { display: block; }

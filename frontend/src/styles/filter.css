@@ -1,0 +1,36 @@
+.modal.flt { width: min(980px, 100%); height: min(640px, 92vh); grid-template-rows: auto 1fr; gap: 0; padding: 0; overflow: hidden; }
+.flt-head { display: flex; justify-content: space-between; align-items: center; padding: .55rem 1rem; background: #8882; border-bottom: 1px solid #8884; }
+.flt-head h2 { margin: 0; }
+.flt-body { display: grid; grid-template-columns: 1fr 270px; min-height: 0; }
+
+.flt-left { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; border-right: 1px solid #8884; }
+.flt-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .5rem .75rem; border-bottom: 1px solid #8884; }
+.flt-toolbar button { min-width: 3rem; font-size: .8rem; font-weight: 700; }
+.flt-toolbar button.on { background: #4f46e5; color: #fff; border-color: transparent; }
+.flt-check { display: flex; align-items: center; gap: .4rem; font-size: .9rem; }
+.flt-toolbar .flt-check { margin-left: auto; }
+
+.flt-grid { overflow: auto; min-height: 0; }
+.flt-table { width: 100%; border-collapse: collapse; }
+.flt-table th { position: sticky; top: 0; padding: .35rem .6rem; text-align: left; font-size: .85rem; background: Canvas; border-bottom: 1px solid #8886; }
+.flt-table td { padding: .2rem .4rem; border-bottom: 1px solid #8883; vertical-align: middle; }
+.flt-table tr.sel td { background: #4f46e544; }
+.flt-table tr.group-row td { font-weight: 600; background: #8881; cursor: pointer; }
+.flt-table td.op-row { padding-top: .3rem; padding-bottom: .3rem; font-weight: 700; letter-spacing: .05em; background: #8883; cursor: pointer; }
+.flt-table select, .flt-table input { width: 100%; box-sizing: border-box; padding: .2rem .35rem; }
+.flt-table select.inline { width: auto; }
+.flt-table select.with-badge { width: calc(100% - 3rem); }
+.not-badge { display: inline-block; margin-right: .35rem; padding: 0 .35rem; font-size: .7rem; font-weight: 700; color: #fff; background: #dc2626; border-radius: 3px; }
+.muted { opacity: .55; }
+
+.flt-preview { margin: 0; padding: .6rem .75rem; max-height: 7rem; overflow: auto; white-space: pre-wrap; background: #8882; border-top: 1px solid #8884; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+
+.flt-side { display: grid; align-content: start; gap: .5rem; padding: .75rem; overflow: auto; }
+.flt-side h3 { margin: .6rem 0 0; font-size: .9rem; }
+.flt-side .buttons { display: grid; gap: .4rem; }
+.flt-saved-tools { display: flex; gap: .35rem; }
+.flt-saved { margin: 0; padding: 0; list-style: none; min-height: 8rem; overflow: auto; border: 1px solid #8884; border-radius: 6px; }
+.flt-saved li { display: block; padding: .35rem .6rem; border: none; border-bottom: 1px solid #8883; cursor: pointer; }
+.flt-saved li.active { background: #4f46e5; color: #fff; }
+
+.filter-badge { margin-left: auto; padding: .2rem .6rem; font-size: .85rem; }

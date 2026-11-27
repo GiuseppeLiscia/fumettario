@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Fumettario">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#3730a3"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="6.5" fill="#ffffff"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="0.65" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="dotmask"><rect width="512" height="512" fill="url(#fade)"/></mask>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#dots)" mask="url(#dotmask)"/>
+
+  <!-- scintilla gialla -->
+  <path d="M410 62 L423 100 L461 113 L423 126 L410 164 L397 126 L359 113 L397 100 Z" fill="#fbbf24" stroke="#1e1b4b" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- nuvoletta: ombra dura, corpo con contorno -->
+  <path transform="translate(15 15)" d="M240 360.5 A178 138 0 1 0 150 328.7 L92 420 Z" fill="#1e1b4b"/>
+  <path d="M240 360.5 A178 138 0 1 0 150 328.7 L92 420 Z" fill="#ffffff" stroke="#1e1b4b" stroke-width="15" stroke-linejoin="round"/>
+
+  <!-- lettera F con ombra gialla -->
+  <path transform="translate(9 9)" d="M208 150 H340 V196 H262 V212 H322 V254 H262 V300 H208 Z" fill="#fbbf24"/>
+  <path d="M208 150 H340 V196 H262 V212 H322 V254 H262 V300 H208 Z" fill="#4f46e5" stroke="#1e1b4b" stroke-width="9" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,20 @@
+.tr-btn { justify-self: end; }
+.modal.translate-dialog, .modal.tr-settings { display: grid; gap: .6rem; width: min(640px, 100%); max-height: 92vh; }
+.tr-over { z-index: 80; }
+.tr-body { display: grid; gap: .8rem; overflow: auto; }
+.tr-langs { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: .75rem; }
+.tr-result { display: grid; gap: .4rem; }
+.tr-result textarea { width: 100%; box-sizing: border-box; }
+.tr-result .row, .acc-foot .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tr-out-label { font-weight: 600; font-size: .9rem; }
+.tr-test { display: grid; gap: .4rem; justify-items: start; }
+.plot + .tr-btn, .story-plot + .tr-btn { margin: .25rem 0 .75rem; }
+
+/* Traduci su telefono: la finestra resta nello schermo e le lingue vanno una sotto l'altra */
+.modal.translate-dialog, .modal.tr-settings { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  .modal.translate-dialog, .modal.tr-settings { max-height: 92dvh; }
+  .tr-langs { grid-template-columns: minmax(0, 1fr); }
+  .tr-langs select { width: 100%; }
+  .modal.translate-dialog button, .modal.tr-settings button { min-height: 44px; }
+}

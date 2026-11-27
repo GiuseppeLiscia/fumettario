@@ -1,0 +1,114 @@
+/* Menu a cassetto della versione mobile (components/MobileMenu.jsx) */
+
+/* Pulsante ☰ nell'intestazione */
+.mm-toggle { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; background: none; color: inherit; border: 1px solid #8884; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+.mm-toggle:active { background: #8883; }
+
+/* Sfondo scuro: un tocco qui fuori chiude il cassetto; la pagina sotto non scorre */
+.mm-overlay { position: fixed; inset: 0; z-index: 55; background: #0008; touch-action: none; animation: mm-fade .18s ease-out; }
+
+.mm-drawer { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; width: min(88vw, 360px); padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); background: Canvas; color: CanvasText; border-left: 1px solid #8886; box-shadow: -8px 0 24px #0006; animation: mm-slide .2s ease-out; }
+
+.mm-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .25rem .5rem .25rem 1rem; border-bottom: 1px solid #8884; }
+.mm-title { margin: 0; font-size: 1.1rem; }
+.mm-close { min-width: 44px; min-height: 44px; padding: 0; border: none; border-radius: 8px; background: none; color: inherit; font-size: 1.2rem; }
+
+.mm-db { display: flex; align-items: baseline; gap: .5rem; padding: .5rem 1rem; font-size: .85rem; border-bottom: 1px solid #8884; }
+.mm-db span { opacity: .7; }
+.mm-db strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Unica zona che scorre */
+.mm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+.mm-section { border-bottom: 1px solid #8884; }
+.mm-section-head { margin: 0; font-size: 1rem; }
+
+.mm-head, .mm-item { display: flex; align-items: center; gap: .75rem; width: 100%; box-sizing: border-box; padding: .5rem 1rem; border: none; border-radius: 0; background: none; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+.mm-head { min-height: 48px; justify-content: space-between; font-weight: 600; }
+.mm-item { min-height: 44px; }
+.mm-ico { width: 1.5rem; text-align: center; }
+.mm-label { min-width: 0; overflow-wrap: anywhere; }
+.mm-check { margin-left: auto; font-weight: 700; color: #4f46e5; }
+.mm-chev { opacity: .7; transition: transform .15s; }
+.mm-head[aria-expanded="true"] .mm-chev { transform: rotate(90deg); }
+
+.mm-panel { display: grid; padding: .25rem 0 .5rem; background: #8881; }
+.mm-panel[hidden] { display: none; }
+
+.mm-group-label { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem .1rem; font-size: .8rem; opacity: .75; }
+.mm-group .mm-item { padding-left: 2.75rem; }
+
+.mm-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 1rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #8884; }
+.mm-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.mm-logout { flex: none; min-height: 44px; padding: 0 1rem; }
+
+.mm-head:active, .mm-item:active { background: #4f46e5; color: #fff; }
+.mm-head:active .mm-check, .mm-item:active .mm-check { color: #fff; }
+@media (hover: hover) {
+  .mm-head:hover, .mm-item:hover { background: #8883; }
+}
+.mm-toggle:focus-visible, .mm-close:focus-visible, .mm-head:focus-visible, .mm-item:focus-visible, .mm-logout:focus-visible { outline: 2px solid #4f46e5; outline-offset: -2px; }
+
+/* Messaggio breve (es. «Preparazione del file di backup…») */
+.mm-toast { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 95; box-sizing: border-box; max-width: min(92vw, 420px); padding: .6rem 1rem; font-size: .9rem; background: Canvas; color: CanvasText; border: 1px solid #8886; border-radius: 8px; box-shadow: 0 8px 24px #0006; opacity: 0; transform: translate(-50%, 1rem); pointer-events: none; transition: opacity .2s, transform .2s; }
+.mm-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes mm-slide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes mm-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mm-overlay, .mm-drawer { animation: none; }
+  .mm-toast, .mm-chev { transition: none; }
+}
+/* Voci disabilitate (es. «Modifica un fumetto» senza un albo selezionato) */
+.mm-item:disabled { opacity: .4; }
+.mm-item:disabled:active { background: none; color: inherit; }
+@media (hover: hover) {
+  .mm-item:disabled:hover { background: none; }
+}
+
+/* Lista mobile (Collection.jsx): selezione degli albi */
+/* nessun testo selezionato e nessun menu del browser durante il tocco prolungato */
+li.issue-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* albo selezionato: sfondo e barra colorata a sinistra */
+li.issue-row.sel { background: #4f46e533; box-shadow: inset 4px 0 0 #4f46e5; }
+.sel-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; }
+.sel-bar .sel-count { margin-left: 0; }
+.sel-bar button { min-height: 44px; }
+/* menu a tendina delle serie nella lista mobile */
+.series-select { box-sizing: border-box; width: 100%; min-height: 44px; margin: .5rem 0; }
+/* Dettaglio dell'albo nella versione mobile (Collection.jsx) */
+.m-detail { display: grid; gap: 1rem; }
+.m-detail-close { min-height: 48px; }
+
+/* il layout a due colonne del PC diventa una colonna sola */
+.m-detail .detail { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.m-detail .detail-cover { justify-self: center; width: min(70%, 260px); }
+.m-detail .nocover.big { height: 220px; }
+.m-detail .detail-head { flex-wrap: wrap; }
+.m-detail .detail-cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.m-detail .facts { grid-template-columns: auto minmax(0, 1fr); }
+.m-detail .facts dd { overflow-wrap: anywhere; }
+.m-detail .story-top { flex-wrap: wrap; }
+
+/* come nella lista, Modifica / Elimina / Preso! sono nel menu ☰: qui i pulsanti si nascondono.
+   Per rimetterli, cancella la riga seguente. */
+.m-detail .actions { display: none; }
+
+/* Cerca su telefono: etichetta «Filtro attivo» e finestra Imposta Filtro */
+.m-filter-badge { display: block; margin: .5rem 0; min-height: 44px; }
+
+/* Imposta Filtro su telefono: condizioni sopra, filtri salvati sotto, tutto scorre insieme */
+@media (max-width: 700px) {
+  .modal.flt { height: 92dvh; }
+  .flt-body { display: block; overflow-y: auto; }
+  .flt-left { grid-template-rows: auto minmax(12rem, 45dvh) auto; border-right: none; border-bottom: 1px solid #8884; }
+  .flt-toolbar button { min-height: 44px; }
+  .flt-toolbar .flt-check { margin-left: 0; flex: 1 0 100%; }
+  .flt-table { min-width: 520px; }
+}
+
+/* Vista Copertine nella lista mobile */
+.m-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .5rem; margin-top: .5rem; }
+.m-covers .cover-tile { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.m-covers .cover-tile img { pointer-events: none; }
+.tile-loan { position: absolute; top: .2rem; right: .2rem; padding: 0 .2rem; border-radius: 4px; background: #000a; font-size: .8rem; line-height: 1.4; }

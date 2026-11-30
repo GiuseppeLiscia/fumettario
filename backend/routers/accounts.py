@@ -12,9 +12,12 @@ from sqlmodel import select, Session
 from typing import Optional
 from account_rules import is_local_request, should_autologin
 from account_session import NO_AUTOLOGIN_COOKIE, get_profile, mark_logged_out, start_session
+from login_guard import check_attempts, client_address, record_failure, record_success
 
 router = APIRouter(prefix="/api/auth")
 
+# password finta, per fare gli stessi calcoli anche quando il nome utente non esiste
+DUMMY_HASH = password_hasher.hash("password-fittizia-per-i-tempi")
 
 # Metti COOKIE_SECURE=1 quando pubblicherai l'app su HTTPS
 COOKIE_SECURE = os.getenv("COOKIE_SECURE") == "1"
@@ -70,12 +73,21 @@ def setup(
 
 @router.post("/login")
 def login(
-    data: Credentials, response: Response, session: Session = Depends(get_auth_session)
+    data: Credentials,
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_auth_session),
 ):
-    query = select(User).where(User.username == data.username.strip())
-    user = session.exec(query).first()
-    if not user or not password_hasher.verify(data.password, user.password_hash):
+    address = client_address(request.client.host if request.client else None, request.headers)
+    check_attempts(address, data.username)
+    user = session.exec(select(User).where(User.username == data.username.strip())).first()
+    # si controlla sempre una password, anche se l'utente non esiste: i tempi di risposta
+    # non rivelano quali nomi utente esistono
+    valid = password_hasher.verify(data.password, user.password_hash if user else DUMMY_HASH)
+    if not user or not valid:
+        record_failure(address, data.username)
         raise HTTPException(status_code=401, detail="Credenziali non valide")
+    record_success(address, data.username)
     start_session(response, session, user)
     return {"username": user.username}
 

@@ -278,6 +278,21 @@ def forget_user(user_id: int) -> None:
         _active.pop(user_id, None)
         _ready.discard(user_id)
 
+def set_aside_user_data(user_id: int, root: Path) -> Optional[Path]:
+    """Mette da parte la cartella di un account spostandola in root/ (non la cancella).
+    Restituisce la nuova posizione, oppure None se l'account non aveva una cartella."""
+    forget_user(user_id)  # chiude i database aperti prima di spostare i file
+    folder = user_dir(user_id)
+    if not folder.exists():
+        return None
+    root.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+    target, n = root / f"{user_id} ({stamp})", 2
+    while target.exists():  # due account messi da parte nello stesso secondo
+        target = root / f"{user_id} ({stamp}) {n}"
+        n += 1
+    shutil.move(str(folder), str(target))
+    return target
 
 def delete_library(name: str, permanent: bool = False, user_id: Optional[int] = None) -> Optional[str]:
     """Elimina un database (o lo sposta in eliminati/). Restituisce quello aperto dopo l'operazione."""

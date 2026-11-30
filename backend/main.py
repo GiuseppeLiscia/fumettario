@@ -1,10 +1,10 @@
 from contextlib import asynccontextmanager
 from db import init_db
 from fastapi import FastAPI
-from routers import accounts, series, issues, copies, images, lists, credits, stories, duplicate, databases, imports, exports, list_manager, filters, folders, loans, statistics, app_settings, profile, language, translate, print_api,users
+from routers import accounts, series, issues, copies, images, lists, credits, stories, duplicate, databases, imports, exports, list_manager, filters, folders, loans, statistics, app_settings, profile, language, translate, print_api,users,gcd
 import sys
 from pathlib import Path
-
+from security_headers import SecurityHeaders
 from fastapi.staticfiles import StaticFiles
 
 @asynccontextmanager
@@ -13,7 +13,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan, title="Fumettario")
+# nel programma installato la documentazione automatica dell'API non serve
+docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if getattr(sys, "frozen", False) else {}
+app = FastAPI(lifespan=lifespan, title="Fumettario", **docs)
+app.add_middleware(SecurityHeaders)
 
 
 @app.get("/api/health")
@@ -23,6 +26,7 @@ def health():
 
 app.include_router(accounts.router)
 app.include_router(users.router)
+app.include_router(gcd.router)
 app.include_router(series.router)
 app.include_router(issues.router)
 app.include_router(copies.router)

@@ -1,18 +1,16 @@
 """Gestione degli account (solo per il proprietario): elenco, nuovo account, password e rimozione."""
-import shutil
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, SQLModel, select
 
 from account_rules import AccountError, check_new_password, clean_username
 from account_session import get_profile
 from auth import get_current_user, password_hasher
-from db import DATA_DIR, forget_user, get_auth_session, user_dir
+from db import DATA_DIR, get_auth_session, set_aside_user_data
 from models import AuthSession, Credentials, User, UserProfile
 
 router = APIRouter(prefix="/api/users")
 REMOVED_DIR = DATA_DIR / "account-eliminati"
+AVATARS_DIR = DATA_DIR / "avatars"
 
 
 class NewPassword(SQLModel):
@@ -66,6 +64,19 @@ def create_user(
     session.add(user)
     session.commit()
     session.refresh(user)
+
+    # Dopo un'eliminazione un identificativo può essere riusato: i dati rimasti di un vecchio
+    # account non devono finire al nuovo.
+    try:
+        set_aside_user_data(user.id, REMOVED_DIR)
+    except OSError as exc:
+        session.delete(user)
+        session.commit()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Non è stato possibile preparare la cartella del nuovo account: {exc}",
+        ) from exc
+
     session.add(UserProfile(user_id=user.id, role="collector"))
     session.commit()
     return _describe(session, user, owner)
@@ -112,17 +123,14 @@ def delete_user(
     session.delete(target)
     session.commit()
 
-    # I suoi fumetti non si cancellano: la cartella va in account-eliminati/
-    forget_user(user_id)
-    folder = user_dir(user_id)
-    if folder.exists():
-        try:
-            REMOVED_DIR.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-            shutil.move(str(folder), str(REMOVED_DIR / f"{user_id} ({stamp})"))
-        except OSError as exc:
-            raise HTTPException(
-                status_code=500,
-                detail=f"Account eliminato, ma non è stato possibile spostare i suoi dati: {exc}",
-            ) from exc
+    # La foto del profilo si cancella; i fumetti no: la cartella va in account-eliminati/
+    for avatar in AVATARS_DIR.glob(f"{user_id}.*"):
+        avatar.unlink(missing_ok=True)
+    try:
+        set_aside_user_data(user_id, REMOVED_DIR)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Account eliminato, ma non è stato possibile spostare i suoi dati: {exc}",
+        ) from exc
     return {"ok": True}

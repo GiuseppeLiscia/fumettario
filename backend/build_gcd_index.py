@@ -1,3 +1,4 @@
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -5,6 +6,19 @@ from gcd_index import INDEX_PATH, build_index
 
 DATA_DIR = INDEX_PATH.parent
 IGNORED_SUFFIXES = {".zip", ".gz", ".7z", ".rar", ".txt", ".md", ".tmp"}
+
+
+def is_gcd_dump(path: Path) -> bool:
+    """Vero solo se il file è un database SQLite con la tabella gcd_issue (il dump di comics.org)."""
+    try:
+        con = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+        try:
+            row = con.execute("select 1 from sqlite_master where type = 'table' and name = 'gcd_issue'").fetchone()
+            return row is not None
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return False
 
 
 def find_dump() -> Path:
@@ -16,9 +30,14 @@ def find_dump() -> Path:
         if p.is_file()
         and not p.name.startswith("gcd_barcodes")
         and p.suffix.lower() not in IGNORED_SUFFIXES
+        and is_gcd_dump(p)  # esclude app.db, le copie dei database e qualsiasi altro file
     ]
     if not candidates:
-        sys.exit(f"Nessun dump trovato in {DATA_DIR}. Copia lì il file scaricato da comics.org.")
+        sys.exit(
+            f"Nessun dump del GCD trovato in {DATA_DIR}.\n"
+            "Copia lì il file scaricato da comics.org (già estratto dallo zip) oppure indicane il percorso: "
+            'Aggiorna database.bat "C:\\percorso\\2026-10-01.db"'
+        )
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 

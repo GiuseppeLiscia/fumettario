@@ -983,8 +983,24 @@
     "Account eliminato.": "Account deleted.",
     "Eliminare l'account «{0}»? I suoi fumetti non si cancellano: la sua cartella viene messa da parte e non è più visibile in Fumettario.": "Delete the account “{0}”? Its comics are not erased: its folder is set aside and is no longer visible in Fumettario.",
     "Il Proprietario crea e gestisce gli altri account dalla scheda «Utenti».": "The Owner creates and manages other accounts from the “Users” tab.",
-    "Questo account ha le proprie raccolte: non vede quelle degli altri.": "This account has its own collections: it cannot see anyone else's."
-  
+    "Questo account ha le proprie raccolte: non vede quelle degli altri.": "This account has its own collections: it cannot see anyone else's.",
+      "Indice dei codici del Grand Comics Database": "Grand Comics Database barcode index",
+    "Serve a riconoscere i fumetti dal codice a barre con i dati del Grand Comics Database, memorizzati su questo computer.": "Used to recognize comics from their barcode, with Grand Comics Database data stored on this computer.",
+    "Installato": "Installed",
+    "Non installato": "Not installed",
+    "Costruito sul tuo computer": "Built on your computer",
+    "Disponibile": "Available",
+    "Controllo degli aggiornamenti…": "Checking for updates…",
+    "Download in corso…": "Downloading…",
+    "Controllo del file…": "Checking the file…",
+    "Indice installato.": "Index installed.",
+    "È disponibile una versione più recente.": "A newer version is available.",
+    "Aggiorna l'indice": "Update the index",
+    "Scarica l'indice dei codici": "Download the barcode index",
+    "Controlla aggiornamenti": "Check for updates",
+    "Solo il Proprietario può scaricare o aggiornare l'indice.": "Only the Owner can download or update the index.",
+    "Il download dell'indice non è ancora configurato in questa versione.": "Downloading the index is not set up yet in this version.",
+    "I dati provengono dal Grand Comics Database™ (comics.org), con licenza CC BY-SA 4.0.": "The data comes from the Grand Comics Database™ (comics.org), under the CC BY-SA 4.0 license."
   
   
   }

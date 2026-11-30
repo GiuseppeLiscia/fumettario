@@ -26,12 +26,12 @@ import { setLanguage, useLanguage } from '../lib/i18n'
 const TOP_MENUS = ['File', 'Modifica', 'Cerca', 'Visualizza', 'Prestiti', 'Strumenti', 'Aiuto']
 const ENABLED_MENUS = ['File', 'Modifica', 'Cerca', 'Visualizza', 'Prestiti', 'Strumenti', 'Aiuto']
 
-function MenuItem({ icon, label, shortcut, arrow, disabled, onClick }) {
+function MenuItem({ icon, label, shortcut, disabled, onClick }) {
   return (
     <button type="button" role="menuitem" disabled={disabled} onClick={onClick}>
       <span className="ico">{icon}</span>
       <span>{label}</span>
-      {(shortcut || arrow) && <span className="kbd">{shortcut ?? '▸'}</span>}
+      {shortcut && <span className="kbd">{shortcut}</span>}
     </button>
   )
 }

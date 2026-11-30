@@ -14,6 +14,7 @@ import {
   setSettings,
 } from '../lib/settings'
 import { playBeep } from '../lib/sound'
+import { GcdIndexPanel } from './GcdIndexPanel'
 
 const TABS = [
   ['generale', 'Generale'],
@@ -215,6 +216,7 @@ export function SettingsDialog({ onClose }) {
                   {check('set-beep', 'Riproduci un suono (Beep) alla scansione di un codice a barre', draft.scanBeep, (v) => set('scanBeep', v))}
                   <button type="button" className="set-test" onClick={playBeep}>Prova il suono</button>
                 </div>
+                <GcdIndexPanel />
               </>
             )}
 

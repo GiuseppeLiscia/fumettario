@@ -12,7 +12,6 @@ const TABS = [
 const ROLES = [
   ['owner', 'Proprietario'],
   ['collector', 'Collezionista'],
-  ['readonly', 'Sola Lettura'],
 ]
 const STORAGE_PARTS = [
   ['database', 'Database', '#4f46e5'],

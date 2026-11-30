@@ -11,6 +11,13 @@ if "%~1"=="" (
 ) else (
   ".venv\Scripts\python.exe" build_gcd_index.py "%~1"
 )
+if errorlevel 1 goto fine
 
+echo.
+choice /c SN /m "Preparo anche i file per la pubblicazione (cartella release\gcd-index)"
+if errorlevel 2 goto fine
+".venv\Scripts\python.exe" package_gcd_index.py
+
+:fine
 echo.
 pause

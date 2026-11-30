@@ -41,3 +41,10 @@
   .set-foot .row { flex: 1; }
   .set-foot .row button { flex: 1; min-height: 44px; }
 }
+
+/* Impostazioni → indice dei codici del Grand Comics Database */
+.gcd-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; margin: 0; }
+.gcd-facts dt { font-weight: 600; }
+.gcd-facts dd { margin: 0; overflow-wrap: anywhere; }
+.gcd-panel progress { width: 100%; }
+.gcd-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

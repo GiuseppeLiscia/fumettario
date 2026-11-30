@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { PASSWORD_MIN } from '../lib/accountUtils'
 
-const ROLE_LABELS = { owner: 'Proprietario', collector: 'Collezionista', readonly: 'Sola Lettura' }
+const ROLE_LABELS = { owner: 'Proprietario', collector: 'Collezionista' }
 const EMPTY = { username: '', password: '' }
 
 // Scheda «Utenti» di Gestione Account: la vede solo il Proprietario

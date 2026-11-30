@@ -100,6 +100,29 @@ Per costruire l'installatore: `.\\build\_windows.ps1 -Version 0.1.0` (servono In
 
 
 
+### Aggiornare i dati del Grand Comics Database
+
+L'indice dei codici a barre si ricostruisce da un file scaricato da comics.org:
+
+1. Scarica il file da <https://www.comics.org/download/>, scegliendo **SQLite** e **Public / Non-Commercial use**.
+2. Estrai lo zip dentro la cartella `data` (il file estratto deve restare lì).
+3. Lancia `Aggiorna database.bat`.
+4. Per pubblicare il nuovo indice agli utenti, rispondi `S` alla domanda finale del `.bat`: crea i file in `release\gcd-index`, da allegare alla Release `gcd-index` del repository.
+
+## Sicurezza e privacy
+
+- Fumettario funziona sul tuo computer e ascolta solo su `127.0.0.1`: non è raggiungibile da altri dispositivi.
+- **La password protegge l'accesso all'applicazione, non i file.** Database, copertine, backup ed esportazioni
+  (`.fumettario`, XML, TXT) sono salvati **senza cifratura** nella cartella dei dati
+  (`%LOCALAPPDATA%\Fumettario`). Chi può accedere al tuo account di Windows, o a una copia del disco, può leggerli.
+  Per proteggerli usa la cifratura del disco (BitLocker) e proteggi l'account di Windows.
+- Gli account dello stesso computer hanno raccolte separate, ma non sono isolati a livello di sistema operativo:
+  chi ha accesso alla cartella dei dati può leggerle tutte.
+- Dopo 5 tentativi sbagliati l'accesso a un account si blocca per 10 minuti.
+- La ricerca per codice a barre, la traduzione e il download delle copertine partono dal tuo computer e inviano
+  il codice a barre o il testo da tradurre ai servizi esterni indicati sopra.
+- Non esiste un recupero automatico della password del Proprietario: tieni una copia di sicurezza della cartella dei dati.
+
 \## Dati e servizi esterni
 
 

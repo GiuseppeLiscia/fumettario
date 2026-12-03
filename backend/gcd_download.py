@@ -22,7 +22,7 @@ from gcd_index import INDEX_PATH
 # Repository GitHub («utente/nome») che contiene la Release «gcd-index».
 # Per le prove si può usare la variabile d'ambiente FUMETTARIO_GCD_INDEX_URL con l'indirizzo
 # del file gcd-index.json (anche un server locale).
-GCD_REPO = "peppignoo/fumettario"  # per esempio "giuseppe-liscia/fumettario"
+GCD_REPO = "GiuseppeLiscia/fumettario"  # per esempio "giuseppe-liscia/fumettario"
 
 INFO_PATH = INDEX_PATH.with_name("gcd_barcodes.json")  # copia delle informazioni dell'indice installato
 PART_PATH = INDEX_PATH.with_name("gcd_barcodes.db.gz.part")

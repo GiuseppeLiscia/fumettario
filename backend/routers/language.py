@@ -4,7 +4,7 @@ from sqlmodel import SQLModel
 
 import locales_store as store
 from auth import get_current_user
-from db import RESOURCE_DIR, user_dir
+from db import DATA_DIR, RESOURCE_DIR
 
 # <progetto>/locales, accanto a backend/ e data/: basta aggiungere un file per avere una lingua in più
 LOCALES_DIR = RESOURCE_DIR / "locales"
@@ -34,7 +34,7 @@ def get_locale(code: str):
 
 @router.get("/language")
 def get_language():
-    language = store.load_config(user_dir())["language"]
+    language = store.load_config(DATA_DIR)["language"]
     if not any(item["code"] == language for item in store.list_languages(LOCALES_DIR)):
         language = store.DEFAULT_LANGUAGE  # il file di quella lingua è stato tolto
     return {"language": language}
@@ -45,4 +45,4 @@ def set_language(data: LanguageIn):
     code = store.normalize_code(data.language)
     if not code or not any(item["code"] == code for item in store.list_languages(LOCALES_DIR)):
         raise HTTPException(status_code=400, detail="Lingua non disponibile")
-    return store.save_config(user_dir(), code)
+    return store.save_config(DATA_DIR, code)

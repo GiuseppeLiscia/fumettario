@@ -6,7 +6,7 @@ from typing import Optional
 import httpx
 
 GOOGLE_KEY = os.getenv("GOOGLE_BOOKS_API_KEY")
-HEADERS = {"User-Agent": "Fumettario/0.1 (uso personale)"}
+HEADERS = {"User-Agent": "Fumettario/0.3.0"}
 TIMEOUT = httpx.Timeout(5.0, connect=3.0)
 DEADLINE = 12.0
 

@@ -8,7 +8,7 @@ from auth import get_current_user, password_hasher
 from db import DATA_DIR, get_auth_session, set_aside_user_data
 from models import AuthSession, Credentials, User, UserProfile
 
-router = APIRouter(prefix="/api/users")
+
 REMOVED_DIR = DATA_DIR / "account-eliminati"
 AVATARS_DIR = DATA_DIR / "avatars"
 
@@ -24,6 +24,7 @@ def require_owner(
         raise HTTPException(status_code=403, detail="Solo il proprietario può gestire gli account")
     return user
 
+router = APIRouter(prefix="/api/users", dependencies=[Depends(require_owner)])
 
 def _bad_request(exc: AccountError) -> HTTPException:
     return HTTPException(status_code=exc.status, detail=str(exc))

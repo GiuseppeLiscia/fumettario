@@ -1000,7 +1000,8 @@
     "Controlla aggiornamenti": "Check for updates",
     "Solo il Proprietario può scaricare o aggiornare l'indice.": "Only the Owner can download or update the index.",
     "Il download dell'indice non è ancora configurato in questa versione.": "Downloading the index is not set up yet in this version.",
-    "I dati provengono dal Grand Comics Database™ (comics.org), con licenza CC BY-SA 4.0.": "The data comes from the Grand Comics Database™ (comics.org), under the CC BY-SA 4.0 license."
+    "I dati provengono dal Grand Comics Database™ (": "The data comes from the Grand Comics Database™ (",
+    "), con licenza CC BY-SA 4.0.": "), under the CC BY-SA 4.0 license."
   
   
   }

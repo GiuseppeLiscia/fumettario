@@ -16,7 +16,7 @@ ALLOWED_HOSTS = ("google.com", "googleusercontent.com", "openlibrary.org", "arch
 ALLOWED_EXTS = {".jpg", ".png", ".webp"}
 MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
-HEADERS = {"User-Agent": "Fumettario/0.1 (uso personale)"}
+HEADERS = {"User-Agent": "Fumettario/0.3.0"}
 RESERVED = {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {
     f"lpt{i}" for i in range(1, 10)
 }

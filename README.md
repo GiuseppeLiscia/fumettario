@@ -121,11 +121,16 @@ L'indice dei codici a barre si ricostruisce da un file scaricato da comics.org:
 - Dopo 5 tentativi sbagliati l'accesso a un account si blocca per 10 minuti.
 - La ricerca per codice a barre, la traduzione e il download delle copertine partono dal tuo computer e inviano
   il codice a barre o il testo da tradurre ai servizi esterni indicati sopra.
-- Non esiste un recupero automatico della password del Proprietario: tieni una copia di sicurezza della cartella dei dati.
+- **Password dimenticata:** non c'è un recupero via email. Chi ha accesso al computer può reimpostare la password
+  di qualsiasi account dal menu Start («Fumettario → Reimposta la password») oppure con
+  `Fumettario.exe --reset-password`. Questo significa che la password non protegge dai conti di chi ha accesso
+  fisico al computer: per quello serve la cifratura del disco.
 
 \## Dati e servizi esterni
 
-
+L'indice dei codici a barre scaricabile dalle Impostazioni (Release `gcd-index`) non fa parte del codice: contiene
+dati del Grand Comics Database™ ed è distribuito con licenza CC BY-SA 4.0 e con l'attribuzione al GCD
+(vedi `ATTRIBUZIONE.txt` nella Release).
 
 \- Alcuni dati provengono dal \*\*Grand Comics Database™\*\* (\[comics.org](https://www.comics.org)), con licenza
 

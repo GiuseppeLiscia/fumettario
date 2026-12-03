@@ -1,7 +1,7 @@
 # Costruisce l'installatore di Fumettario per Windows.
 # Uso, dalla cartella del progetto:  .\build_windows.ps1 -Version 0.1.0
 param(
-    [string]$Version = "0.1.0",
+    [string]$Version = "0.3.0",
     [string]$Python = "$PSScriptRoot\backend\.venv\Scripts\python.exe",
     [string]$Iscc = ""
 )
@@ -42,6 +42,7 @@ Check "pip install"
     --add-data "$root\locales;locales" `
     --collect-submodules uvicorn `
     --hidden-import pystray._win32 `
+    --hidden-import reset_password `
     run.py
 Check "PyInstaller"
 Pop-Location

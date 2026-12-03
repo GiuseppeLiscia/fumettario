@@ -178,14 +178,14 @@ class UrllibHttp:
             return status, {}
 
     def get_json(self, url, params, headers=None):
-        request = urllib.request.Request(f"{url}?{urllib.parse.urlencode(params)}", headers={"User-Agent": "Fumettario/1.0", **(headers or {})})
+        request = urllib.request.Request(f"{url}?{urllib.parse.urlencode(params)}", headers={"User-Agent": "Fumettario/0.3.0", **(headers or {})})
         return self._send(request)
 
     def post_json(self, url, payload, headers=None):
         request = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "Fumettario/1.0", **(headers or {})},
+            headers={"Content-Type": "application/json", "User-Agent": "Fumettario/0.3.0", **(headers or {})},
             method="POST",
         )
         return self._send(request)

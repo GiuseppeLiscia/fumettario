@@ -104,7 +104,9 @@ export function GcdIndexPanel() {
         <p className="set-hint">Il download dell'indice non è ancora configurato in questa versione.</p>
       )}
       <p className="set-hint">
-        I dati provengono dal Grand Comics Database™ (comics.org), con licenza CC BY-SA 4.0.
+        I dati provengono dal Grand Comics Database™ (
+        <a href="https://www.comics.org" target="_blank" rel="noreferrer">comics.org</a>
+        ), con licenza CC BY-SA 4.0.
       </p>
     </div>
   )

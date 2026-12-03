@@ -81,6 +81,10 @@ def run_tray(server) -> bool:
 
 
 def main() -> None:
+    if "--reset-password" in sys.argv:  # recupero della password: non avvia il programma
+        import reset_password
+
+        raise SystemExit(reset_password.main())
     if fumettario_running():  # già avviato: si riapre solo il browser
         webbrowser.open(URL)
         return

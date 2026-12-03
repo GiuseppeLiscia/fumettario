@@ -25,6 +25,8 @@ OUT = Path(__file__).resolve().parent.parent / "release" / "gcd-index"
 LICENSE_NAME = "CC BY-SA 4.0"
 LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 
+TERMS_URL = "https://docs.comics.org/wiki/GCD_Board_Votes_-_2009#Data_License_and_proper_credit_in_derived_works"
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -77,16 +79,21 @@ def main() -> None:
         "source": "Grand Comics Database (https://www.comics.org)",
         "license": LICENSE_NAME,
         "license_url": LICENSE_URL,
+        "terms_url": TERMS_URL,
     }
     (OUT / "gcd-index.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     (OUT / "ATTRIBUZIONE.txt").write_text(
-        "Indice dei codici a barre di Fumettario, versione " + args.version + ".\n\n"
-        "Derivato dai dati del Grand Comics Database™ (https://www.comics.org), "
-        f"pubblicati con licenza {LICENSE_NAME} ({LICENSE_URL}).\n"
-        "Questo file è una versione ridotta e modificata di quei dati (solo i codici a barre e "
-        "i riferimenti agli albi) e viene distribuito con la stessa licenza.\n"
-        "Il Grand Comics Database è un marchio dei suoi proprietari: questo progetto non è "
-        "affiliato né approvato dal GCD.\n",
+        f"Indice dei codici a barre di Fumettario, versione {args.version}.\n\n"
+        "Dati: Grand Comics Database™ (GCD), https://www.comics.org\n"
+        f"Licenza dei dati: {LICENSE_NAME} ({LICENSE_URL})\n"
+        f"Condizioni d'uso dei dati: {TERMS_URL}\n\n"
+        "Questo file è un'opera derivata: contiene solo i codici a barre e alcuni riferimenti agli albi "
+        "(serie, numero, titolo, editore), estratti dal dump «Public / Non-Commercial use» del GCD e "
+        f"riorganizzati. Viene distribuito con la stessa licenza ({LICENSE_NAME}) e con l'attribuzione al GCD.\n"
+        "Chi usa questi dati deve attribuirli al GCD e collegarsi a https://www.comics.org.\n\n"
+        "Il nome Grand Comics Database™, la sigla GCD e il logo sono marchi dei rispettivi titolari: "
+        "questo progetto non è affiliato né approvato dal GCD. "
+        "Le copertine non sono incluse: appartengono ai rispettivi editori.\n",
         encoding="utf-8",
     )
     mb = 1024 * 1024

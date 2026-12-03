@@ -15,7 +15,7 @@ async def lifespan(app: FastAPI):
 
 # nel programma installato la documentazione automatica dell'API non serve
 docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if getattr(sys, "frozen", False) else {}
-app = FastAPI(lifespan=lifespan, title="Fumettario", **docs)
+app = FastAPI(lifespan=lifespan, title="Fumettario", version="0.3.0", **docs)
 app.add_middleware(SecurityHeaders)
 
 

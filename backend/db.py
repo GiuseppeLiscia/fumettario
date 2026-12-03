@@ -89,8 +89,8 @@ NEW_COLUMNS = {
 # Dati di prima del supporto a più account: stavano direttamente in data/ e passano al primo account
 LEGACY_ITEMS = (
     "libraries", "backups", "eliminati", "active.json", "settings.json",
-    "user_config.json", "translation.json", "print_templates.json",
-)
+    "translation.json", "print_templates.json",
+)  # user_config.json (la lingua dell'interfaccia) resta in data/: serve anche alla schermata di accesso
 
 
 def _make_engine(path: Path):

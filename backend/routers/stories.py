@@ -2,13 +2,14 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
+from sqlalchemy import text
 from sqlmodel import Session, select
 
 from auth import get_current_user
 from covers import MAX_UPLOAD_BYTES
 from db import get_session
 from models import Issue, StoriesIn, Story, StoryCharacter, StoryCreator
-from story_images import remove_story_image, save_story_image, story_image_path
+from story_images import save_extra_image, remove_story_image, save_story_image, story_image_path
 
 router = APIRouter(prefix="/api", dependencies=[Depends(get_current_user)])
 
@@ -146,6 +147,39 @@ def delete_story_image(story_id: int, session: Session = Depends(get_session)):
     remove_story_image(story.image_url)
     story.image_url = None
     session.add(story)
+    session.commit()
+    return {"ok": True}
+
+
+@router.get("/stories/{story_id}/images")
+def list_extra_images(story_id: int, session: Session = Depends(get_session)):
+    rows = session.execute(text("SELECT id, image_url FROM story_extra_images WHERE story_id = :s ORDER BY id"), {"s": story_id})
+    return [{"id": r[0], "image_url": r[1]} for r in rows]
+
+
+@router.post("/stories/{story_id}/images")
+async def add_extra_image(story_id: int, request: Request, session: Session = Depends(get_session)):
+    if not session.get(Story, story_id):
+        raise HTTPException(status_code=404, detail="Storia non trovata")
+    data = await request.body()
+    if not data or len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Immagine mancante o troppo grande (massimo 8 MB)")
+    url = save_extra_image(story_id, data)
+    if not url:
+        raise HTTPException(status_code=400, detail="Formato non supportato (usa JPEG, PNG o WebP)")
+    result = session.execute(text("INSERT INTO story_extra_images (story_id, image_url) VALUES (:s, :u)"), {"s": story_id, "u": url})
+    session.commit()
+    return {"id": result.lastrowid, "image_url": url}
+
+
+@router.delete("/stories/{story_id}/images/{image_id}")
+def delete_extra_image(story_id: int, image_id: int, session: Session = Depends(get_session)):
+    values = {"i": image_id, "s": story_id}
+    row = session.execute(text("SELECT image_url FROM story_extra_images WHERE id = :i AND story_id = :s"), values).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Immagine non trovata")
+    remove_story_image(row[0])
+    session.execute(text("DELETE FROM story_extra_images WHERE id = :i AND story_id = :s"), values)
     session.commit()
     return {"ok": True}
 

@@ -69,7 +69,7 @@
   .cf-tabs button { flex: 1 1 auto; }
 
   /* Creatori e Personaggi: ogni riga diventa una scheda con le etichette sopra i campi */
-  .credits-table { min-width: 0; }
+  .credits .credits-table { min-width: 0; }
   .credits-table, .credits-table tbody { display: block; }
   .credits-table thead { display: none; }
   .credits-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .6rem; padding: .6rem; border-top: 1px solid #8884; }

@@ -128,14 +128,8 @@ export function ComicFields({
                 </>
               )}
             </div>
-          </Field>
-
-          <Field label="Formato" span={3} composite>
-            {pick('format', 'Formato', 'format')}
-          </Field>
-
           {hint && (
-            <p className="hint cf-item" style={{ '--span': 12 }}>
+            <p className="hint">
               {hint}{' '}
               {hintUrl && (
                 <a href={hintUrl} target="_blank" rel="noreferrer">
@@ -144,6 +138,12 @@ export function ComicFields({
               )}
             </p>
           )}
+          </Field>
+
+          <Field label="Formato" span={3} composite>
+            {pick('format', 'Formato', 'format')}
+          </Field>
+
 
           <Field label="Titolo" span={5}>
             <input value={f.title} onChange={set('title')} />

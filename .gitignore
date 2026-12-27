@@ -22,3 +22,4 @@ release/
 
 # segreti
 .env
+*.prima-*

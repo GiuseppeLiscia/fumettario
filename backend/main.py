@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from routers import accounts, series, issues, copies, images, lists, credits, stories, duplicate, databases, imports, exports, list_manager, filters, folders, loans, statistics, app_settings, profile, language, translate, print_api,users,gcd
 import sys
 from pathlib import Path
+from routers import sync as cloud_sync
 from security_headers import SecurityHeaders
 from fastapi.staticfiles import StaticFiles
 
@@ -48,6 +49,7 @@ app.include_router(profile.router)
 app.include_router(language.router)
 app.include_router(translate.router)
 app.include_router(print_api.router)
+app.include_router(cloud_sync.router)
 
 def frontend_dist() -> Path:
     # nel programma impacchettato i file stanno accanto all'eseguibile

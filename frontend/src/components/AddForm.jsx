@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import Scanner from '../Scanner'
 import { ComicFields } from './ComicFields'
+import { applyDetails } from '../lib/gcdDetails'
 import { useLists } from '../hooks'
 import { EMPTY, copyPayload, formProblem, issuePayload, issueToForm, listPairs } from '../lib/comicForm'
 import { creditsPayload } from '../lib/credits'
@@ -33,6 +34,12 @@ export function AddForm({ onDone }) {
       const s = series.find((x) => x.id === issue.series_id)
       setF((prev) => ({ ...prev, ...issueToForm(issue, s?.title ?? prev.series) }))
       setHint('Albo già presente nel tuo catalogo.')
+      // i campi rimasti vuoti si completano dall'indice completo, se c'è
+      const extra = await api.lookup(clean).catch(() => null)
+      if (extra?.data?.details) {
+        setF((prev) => applyDetails(prev, extra.data.details))
+        setHint('Albo già presente nel tuo catalogo. Campi vuoti completati dal Grand Comics Database.')
+      }
       return
     }
 
@@ -56,6 +63,7 @@ export function AddForm({ onDone }) {
         cover: d.cover_url ?? '',
         publisher: d.publisher ?? prev.publisher,
       }))
+      setF((prev) => applyDetails(prev, d.details))
       setHintUrl(d.url ?? '')
       setHint(`Dati trovati su ${d.source}. Controlla e completa i campi.`)
       return

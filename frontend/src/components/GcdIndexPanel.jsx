@@ -58,6 +58,12 @@ export function GcdIndexPanel() {
         <dl className="gcd-facts">
           <dt>Stato</dt>
           <dd>{info.installed ? 'Installato' : 'Non installato'}</dd>
+          {info.full_size !== undefined && (
+            <>
+              <dt>Indice completo (trame e autori)</dt>
+              <dd>{info.full_size ? `Installato, ${(info.full_size / 1e6).toFixed(1)} MB` : 'Non installato'}</dd>
+            </>
+          )}
           {info.installed && (
             <>
               <dt>Versione</dt>

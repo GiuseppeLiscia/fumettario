@@ -167,6 +167,17 @@ export const api = {
   changePassword: (data) => request('/api/account/password', send('POST', data)),
   deleteAvatar: () => request('/api/account/avatar', { method: 'DELETE' }),
   accountStorage: () => request('/api/account/storage'),
+  syncStatus: () => request('/api/sync/status'),
+  syncSetProvider: (data) => request('/api/sync/provider', send('PUT', data)),
+  syncSetGoogleClient: (data) => request('/api/sync/google/client', send('PUT', data)),
+  syncClearGoogleClient: () => request('/api/sync/google/client', { method: 'DELETE' }),
+  syncGoogleConnect: () => request('/api/sync/google/connect', { method: 'POST' }),
+  syncGoogleDisconnect: () => request('/api/sync/google/disconnect', { method: 'POST' }),
+  syncLibraries: () => request('/api/sync/libraries'),
+  syncRun: (data) => request('/api/sync/run', send('POST', data)),
+  syncMissing: () => request('/api/sync/missing'),
+  syncClearMissing: () => request('/api/sync/missing/clear', { method: 'POST' }),
+  syncCancel: () => request('/api/sync/cancel', { method: 'POST' }),
   uploadAvatar: async (blob) => {
     const res = await fetch('/api/account/avatar', {
       method: 'POST',

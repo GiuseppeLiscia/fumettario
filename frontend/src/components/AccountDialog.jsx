@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { api } from '../api'
 import { PASSWORD_MIN, humanSize, initials, isValidEmail, passwordProblem, squareAvatar } from '../lib/accountUtils'
 import { UsersPanel } from './UsersPanel'
+import { CloudPanel } from './CloudPanel'
 
 const TABS = [
   ['profilo', 'Profilo Utente'],
@@ -297,13 +298,7 @@ export function AccountDialog({ onClose, onLogout, onSaved }) {
 
           {form && tab === 'cloud' && (
             <>
-              <section className="acc-section">
-                <h3>Stato del collegamento</h3>
-                <p>
-                  <span className="acc-badge" id="link-state">Account Locale</span>
-                </p>
-                <p className="acc-hint">I tuoi dati e le copertine restano su questo computer: nessun servizio cloud è collegato.</p>
-              </section>
+              <CloudPanel />
 
               <section className="acc-section">
                 <h3>Spazio utilizzato</h3>
@@ -336,12 +331,6 @@ export function AccountDialog({ onClose, onLogout, onSaved }) {
                     <p className="acc-hint">Tutti gli archivi insieme: {humanSize(storage.data.all_libraries)}</p>
                   </>
                 )}
-              </section>
-
-              <section className="acc-section">
-                <h3>Cloud</h3>
-                <button type="button" disabled title="Non ancora disponibile">Collega Account Cloud / Backup remoto</button>
-                <p className="acc-hint">Non ancora disponibile: in preparazione. Per ora puoi usare i backup locali (Strumenti → Impostazioni).</p>
               </section>
             </>
           )}

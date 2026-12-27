@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useFilePreview } from '../hooks'
 import { shrinkImage } from '../lib/format'
 import { CreditsTab } from './CreditsTab'
+import { StoryGallery } from './StoryGallery'
 import { Field, ListSelect, StarRating } from './ui'
 import { TranslateButton } from './TranslateButton'
 
@@ -181,7 +182,10 @@ export function StoryDialog({
           {tab === 'creatori' && <CreditsTab f={s} setF={setS} />}
 
           {tab === 'immagini' && (
-            <StoryImageTab s={s} setS={setS} searchContext={searchContext} />
+            <>
+              <StoryImageTab s={s} setS={setS} searchContext={searchContext} />
+              <StoryGallery storyId={s.id} />
+            </>
           )}
 
           {tab === 'trama' && (

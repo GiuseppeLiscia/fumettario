@@ -11,9 +11,11 @@ from typing import Optional
 
 from fastapi import HTTPException
 from platformdirs import user_data_dir
+from story_gallery import ensure_gallery
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from models import AuthSession, ListValue, User, UserProfile
+from sync_schema import upgrade_engine
 
 BACKEND_DIR = Path(__file__).resolve().parent
 # File che viaggiano con il programma (traduzioni dell'interfaccia, ecc.)
@@ -169,6 +171,8 @@ def _prepare(engine) -> None:
     SQLModel.metadata.create_all(engine, tables=_collection_tables())
     migrate(engine)
     seed_lists(engine)
+    upgrade_engine(engine)
+    ensure_gallery(engine)
 
 
 # ---------- Elenco e gestione dei database dell'utente ----------

@@ -5,6 +5,10 @@ import { formProblem, issuePayload, copyPayload, listPairs, rowToForm } from '..
 import { creditsPayload } from '../lib/credits'
 import { storyFromApi, syncStories } from '../lib/stories'
 import { ComicFields } from './ComicFields'
+import { applyDetails } from '../lib/gcdDetails'
+import Scanner from '../Scanner'
+import { getSettings } from '../lib/settings'
+import { playBeep } from '../lib/sound'
 
 export function EditForm({ row, onSaved, onCancel }) {
   const { copy, issue } = row
@@ -13,7 +17,48 @@ export function EditForm({ row, onSaved, onCancel }) {
   const [creditsLoaded, setCreditsLoaded] = useState(false)
   const [storiesLoaded, setStoriesLoaded] = useState(false)
   const [error, setError] = useState('')
+  const [hint, setHint] = useState('')
+  const [hintUrl, setHintUrl] = useState('')
+  const [scanning, setScanning] = useState(false)
   const { lists, add: addListItem, ensure } = useLists()
+
+  // in modifica i dati trovati riempiono solo i campi vuoti
+  const search = async (code) => {
+    const clean = code.trim()
+    if (!clean) return
+    setHint('Ricerca in corso…')
+    setHintUrl('')
+    let res
+    try {
+      res = await api.lookup(clean)
+    } catch {
+      setHint('La ricerca online non ha risposto: riprova.')
+      return
+    }
+    const d = res.found ? res.data : null
+    const number = d?.number ?? res.periodical?.suggested_number
+    setF((prev) => ({
+      ...prev,
+      number: prev.number || (number ?? ''),
+      title: prev.title || (d?.title ?? ''),
+      authors: prev.authors || (d?.authors ?? ''),
+      publisher: prev.publisher || (d?.publisher ?? ''),
+      cover: prev.cover || (d?.cover_url ?? ''),
+    }))
+    setF((prev) => applyDetails(prev, d?.details))
+    setHintUrl(d?.url ?? '')
+    if (d) setHint(`Dati trovati su ${d.source}: completati solo i campi vuoti.`)
+    else if (number) setHint(`Numero ricavato dal codice: ${number}.`)
+    else setHint('Nessun dato trovato.')
+  }
+
+  const onScan = (code) => {
+    setScanning(false)
+    const { scanBeep, scanAutoLookup } = getSettings()
+    if (scanBeep) playBeep()
+    setF((prev) => ({ ...prev, barcode: code }))
+    if (scanAutoLookup) search(code)
+  }
 
   useEffect(() => {
     api
@@ -93,6 +138,9 @@ export function EditForm({ row, onSaved, onCancel }) {
         onAddList={addListItem}
         isEdit
         indexValue={copy.id}
+        lookup={{ search: () => search(f.barcode), scan: () => setScanning(true) }}
+        hint={hint}
+        hintUrl={hintUrl}
       >
         {error && <p className="error">{error}</p>}
         <div className="row">
@@ -100,6 +148,7 @@ export function EditForm({ row, onSaved, onCancel }) {
           <button type="button" onClick={onCancel}>Annulla</button>
         </div>
       </ComicFields>
+      {scanning && <Scanner onResult={onScan} onClose={() => setScanning(false)} />}
     </form>
   )
 }

@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 from typing import Optional
+from uuid import uuid4
 
 from covers import detect_ext, version_of
 from db import library_dir
@@ -13,7 +14,7 @@ def story_dir() -> Path:
 
 
 def story_image_path(name: str) -> Optional[Path]:
-    if not re.fullmatch(r"\d+\.(jpg|png|webp)", name):
+    if not re.fullmatch(r"\d+(-[0-9a-f]+)?\.(jpg|png|webp)", name):
         return None
     return story_dir() / name
 
@@ -42,3 +43,12 @@ def story_image_file(url: Optional[str]) -> Optional[Path]:
         return None
     path = story_image_path(url[len(URL_PREFIX):].split("?", 1)[0])
     return path if path and path.is_file() else None
+
+def save_extra_image(story_id: int, data: bytes) -> Optional[str]:
+    ext = detect_ext(data)
+    if not ext:
+        return None
+    story_dir().mkdir(parents=True, exist_ok=True)
+    name = f"{story_id}-{uuid4().hex[:12]}{ext}"
+    (story_dir() / name).write_bytes(data)
+    return f"{URL_PREFIX}{name}"

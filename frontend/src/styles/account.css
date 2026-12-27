@@ -45,3 +45,13 @@
 .usr-name { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; min-width: 0; overflow-wrap: anywhere; }
 .usr-actions, .usr-reset { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
 .usr-reset .acc-row { flex: 1 1 12rem; }
+
+/* Sincronizzazione & Cloud */
+.acc-stack { display: grid; gap: .5rem; }
+.acc-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.acc-wide { width: 100%; max-width: 28rem; }
+.acc-details { padding: .4rem .7rem; border: 1px dashed #8886; border-radius: 6px; }
+.acc-details > summary { cursor: pointer; font-weight: 600; }
+.acc-details[open] > summary { margin-bottom: .5rem; }
+
+.acc-list { margin: .25rem 0; padding-left: 1.2rem; max-height: 12rem; overflow: auto; }

@@ -114,7 +114,7 @@ export function CreditsTab({ f, setF }) {
               {f.creators.map((c, i) => (
                 <tr key={i}>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Ruolo</span>
                     <select
                       value={c.role}
                       onChange={(e) => patchRow('creators', i, { role: e.target.value })}
@@ -127,7 +127,7 @@ export function CreditsTab({ f, setF }) {
                     </select>
                   </td>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Nome visualizzato</span>
                     <input
                       list="creator-names"
                       value={c.name}
@@ -135,7 +135,7 @@ export function CreditsTab({ f, setF }) {
                     />
                   </td>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Nome classificazione</span>
                     <input
                       value={c.sortName}
                       onChange={(e) => patchRow('creators', i, { sortName: e.target.value })}
@@ -181,7 +181,7 @@ export function CreditsTab({ f, setF }) {
               {f.characters.map((c, i) => (
                 <tr key={i}>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Nome</span>
                     <input
                       list="character-names"
                       value={c.name}
@@ -189,14 +189,14 @@ export function CreditsTab({ f, setF }) {
                     />
                   </td>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Nome classificazione</span>
                     <input
                       value={c.sortName}
                       onChange={(e) => patchRow('characters', i, { sortName: e.target.value })}
                     />
                   </td>
                   <td>
-                    <span className="credits-cell-label">…</span>
+                    <span className="credits-cell-label">Real Name</span>
                     <input
                       value={c.realName}
                       onChange={(e) => patchRow('characters', i, { realName: e.target.value })}

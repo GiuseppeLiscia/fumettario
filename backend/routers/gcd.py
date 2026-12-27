@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 
 import gcd_download
+from gcd_index import FULL_PATH
 from account_session import get_profile
 from auth import get_current_user
 from db import get_auth_session
@@ -14,7 +15,8 @@ router = APIRouter(prefix="/api/gcd", dependencies=[Depends(get_current_user)])
 
 @router.get("/status")
 def gcd_status(user: User = Depends(get_current_user), session: Session = Depends(get_auth_session)):
-    return {**gcd_download.status(), "can_manage": get_profile(session, user.id).role == "owner"}
+    full = FULL_PATH.stat().st_size if FULL_PATH.exists() else 0
+    return {**gcd_download.status(), "full_size": full, "can_manage": get_profile(session, user.id).role == "owner"}
 
 
 # L'indice è comune a tutti gli account: lo gestisce solo il Proprietario

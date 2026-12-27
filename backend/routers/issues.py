@@ -2,7 +2,7 @@ from auth import get_current_user
 from covers import download_cover, organize_cover
 from db import get_session
 from fastapi import APIRouter, Depends, HTTPException
-from gcd_index import gcd_lookup
+from gcd_index import gcd_details, gcd_lookup
 from lookup import clean_code, lookup_barcode, split_periodical, suggest_number
 from models import Issue, IssueCreate, IssueUpdate, Series
 from sqlmodel import select, Session
@@ -106,6 +106,7 @@ def lookup_sources(raw: str, session: Session) -> dict:
                 "authors": None,
                 "cover_url": None,
                 "source": "Grand Comics Database",
+                "details": gcd_details(gcd["issue_id"]),
                 "url": f"https://www.comics.org/issue/{gcd['issue_id']}/",
             },
         }

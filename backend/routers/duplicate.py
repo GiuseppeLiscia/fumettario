@@ -16,6 +16,7 @@ from models import (
     StoryCharacter,
     StoryCreator,
 )
+from story_gallery import copy_gallery
 from story_images import save_story_image, story_image_file
 
 router = APIRouter(prefix="/api", dependencies=[Depends(get_current_user)])
@@ -77,6 +78,7 @@ def duplicate_copy(copy_id: int, session: Session = Depends(get_session)):
         image = story_image_file(story.image_url)
         if image:
             new_story.image_url = save_story_image(new_story.id, image.read_bytes(), None)
+        copy_gallery(session, story.id, new_story.id)
 
     new_copy = Copy(**source.model_dump(exclude={"id", "issue_id"}), issue_id=new_issue.id)
     session.add(new_copy)

@@ -1,12 +1,15 @@
+import json
 import os
 import re
 import sqlite3
+import zlib
 from collections import Counter
 from pathlib import Path
 from typing import Optional
 from db import DATA_DIR
 
 INDEX_PATH = DATA_DIR / "gcd_barcodes.db"
+FULL_PATH = DATA_DIR / "gcd_completo.db"  # facoltativo, creato da build_gcd_full.py
 VALID_LENGTHS = {12, 13, 14, 15, 17, 18}
 
 
@@ -74,6 +77,18 @@ def build_index(dump_path: str) -> int:
     src.close()
     os.replace(tmp_path, INDEX_PATH)
     return count
+
+
+def gcd_details(issue_id: int) -> Optional[dict]:
+    """Dati completi dell'albo, se l'indice completo c'è e lo contiene."""
+    if not FULL_PATH.exists():
+        return None
+    db = sqlite3.connect(FULL_PATH.as_uri() + "?mode=ro", uri=True)
+    try:
+        row = db.execute("select data from details where issue_id = ?", (issue_id,)).fetchone()
+        return json.loads(zlib.decompress(row[0])) if row else None
+    finally:
+        db.close()
 
 
 def gcd_lookup(raw: str) -> Optional[dict]:

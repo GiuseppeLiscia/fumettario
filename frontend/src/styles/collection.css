@@ -189,3 +189,14 @@ li .grow { flex: 1; }
   .missing-foot .row { flex: 1; }
   .missing-foot .row button { flex: 1; min-height: 44px; }
 }
+
+/* finestre dei fumetti: la pagina sotto non scorre; su schermi stretti occupano tutto lo schermo */
+body:has(.modal-backdrop) { overflow: hidden; }
+.add-body { overscroll-behavior: contain; }
+@media (max-width: 700px) {
+  .modal-backdrop:has(> .modal.add) { padding: 0; background: Canvas; }
+  .modal.add { box-sizing: border-box; width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+}
+.lightbox .lb-full { top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px; max-width: 70vw; font-size: 1rem; }
+/* la miniatura riempie lo schermo come l'originale */
+.lightbox img[src*='/thumbs/'] { width: 100vw; height: 100dvh; }

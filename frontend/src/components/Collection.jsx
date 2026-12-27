@@ -7,7 +7,7 @@ import { fmtPub, shrinkImage } from '../lib/format'
 import { attachLoans, loanLabel } from '../lib/loans'
 import { useViewState } from '../lib/viewStore'
 import { Detail } from './Detail'
-import { EditForm } from './EditForm'
+import { EditDialog } from './EditDialog'
 import { LendDialog } from './LendDialog'
 import { ReturnDialog } from './ReturnDialog'
 import { PrintDialog } from './print/PrintDialog'
@@ -25,6 +25,7 @@ export function Collection() {
   const [selectedIds, setSelectedIds] = useState([])
   const [detailId, setDetailId] = useState(null)
   const [editing, setEditing] = useState(null)
+  const [duplicatedId, setDuplicatedId] = useState(null)
   const [lending, setLending] = useState(null)
   const [returning, setReturning] = useState(null)
   const [printOpen, setPrintOpen] = useState(false)
@@ -168,15 +169,9 @@ export function Collection() {
       const created = await api.duplicateCopy(row.copy.id)
       setSelectedIds([created.copy.id])
       setDetailId(null)
+      setDuplicatedId(created.copy.id)
       setEditing(created.copy.id)
     })
-
-  // Il modulo di modifica si apre dentro la lista: lo porta in vista
-  useEffect(() => {
-    if (editing !== null) {
-      document.getElementById(`copy-${editing}`)?.scrollIntoView({ block: 'nearest' })
-    }
-  }, [editing, rows])
 
   // ☰ → File → Stampa…: apre la finestra Stampa (la stessa del PC)
   useEffect(() => {
@@ -273,15 +268,6 @@ export function Collection() {
         )}
         {rows.length === 0 && <p>Nessun albo.</p>}
         {listMode === 'covers' ? (
-          editingRow ? (
-            <div id={`copy-${editingRow.copy.id}`} className="editing m-editing">
-              <EditForm
-                row={editingRow}
-                onCancel={() => setEditing(null)}
-                onSaved={() => { setEditing(null); load() }}
-              />
-            </div>
-          ) : (
             <div className="m-covers">
               {rows.map((row) => {
                 const { copy, issue, series, loan } = row
@@ -313,22 +299,10 @@ export function Collection() {
                 )
               })}
             </div>
-          )
         ) : (
           <ul>
             {rows.map((row) => {
               const { copy, issue, series, loan } = row
-              if (editing === copy.id) {
-                return (
-                  <li key={copy.id} id={`copy-${copy.id}`} className="editing">
-                    <EditForm
-                      row={row}
-                      onCancel={() => setEditing(null)}
-                      onSaved={() => { setEditing(null); load() }}
-                    />
-                  </li>
-                )
-              }
               const pub = fmtPub(issue)
               return (
                 <li
@@ -361,6 +335,15 @@ export function Collection() {
           </ul>
         )}
       </div>
+
+      {editingRow && (
+        <EditDialog
+          row={editingRow}
+          duplicated={editingRow.copy.id === duplicatedId}
+          onClose={() => { setEditing(null); load() }}
+          onSaved={() => { setEditing(null); load() }}
+        />
+      )}
 
       {detailRow && (
         <div className="m-detail">

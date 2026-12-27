@@ -1,7 +1,7 @@
 # Costruisce l'installatore di Fumettario per Windows.
 # Uso, dalla cartella del progetto:  .\build_windows.ps1 -Version 0.1.0
 param(
-    [string]$Version = "0.3.0",
+    [string]$Version = "0.4.0",
     [string]$Python = "$PSScriptRoot\backend\.venv\Scripts\python.exe",
     [string]$Iscc = ""
 )

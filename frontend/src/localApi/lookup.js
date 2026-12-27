@@ -1,6 +1,6 @@
 // /api/lookup sul telefono: ISBN su Google Books e Open Library; per i periodici si usa il proprio catalogo.
 // Se scaricato, si usa anche l'indice Grand Comics Database.
-import { gcdLookup } from './gcd.js'
+import { gcdDetails, gcdLookup } from './gcd.js'
 
 const getJson = async (realFetch, url) => {
   try {
@@ -49,11 +49,12 @@ export function registerLookupHandlers(router, { realFetch, gcd }) {
       own = known[0]?.[0] ?? null
     }
     if (index?.exact) {
+      const details = await gcdDetails(gcd, index.issue_id).catch(() => null)
       return {
         found: true,
         data: {
           series_title: own ?? index.series_title, number: index.number || null, title: index.title || null, authors: null, cover_url: null,
-          source: 'Grand Comics Database', url: `https://www.comics.org/issue/${index.issue_id}/`,
+          details, source: 'Grand Comics Database', url: `https://www.comics.org/issue/${index.issue_id}/`,
         },
       }
     }

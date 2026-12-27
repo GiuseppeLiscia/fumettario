@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime
 from urllib.parse import urljoin
 
-from gcd_index import INDEX_PATH
+from gcd_index import FULL_PATH, INDEX_PATH
 
 # Repository GitHub («utente/nome») che contiene la Release «gcd-index».
 # Per le prove si può usare la variabile d'ambiente FUMETTARIO_GCD_INDEX_URL con l'indirizzo
@@ -81,7 +81,7 @@ def _network_error(exc: Exception) -> GcdError:
     return GcdError("Non riesco a collegarmi: controlla la connessione e riprova.")
 
 
-def _validate(manifest) -> None:
+def _validate(manifest, kind: str = "gcd-barcode-index") -> None:
     sizes_ok = isinstance(manifest, dict) and all(
         isinstance(manifest.get(key), int) and 0 < manifest[key] <= MAX_BYTES for key in ("size", "size_gz")
     )
@@ -94,7 +94,7 @@ def _validate(manifest) -> None:
         sizes_ok
         and hashes_ok
         and name_ok
-        and manifest.get("kind") == "gcd-barcode-index"
+        and manifest.get("kind") == kind
         and manifest.get("format") == 1
         and isinstance(manifest.get("version"), str)
     ):
@@ -148,6 +148,7 @@ def _download() -> None:
         _fetch_file(urljoin(manifest_url(), manifest["file"]), manifest)
         _set(state="verifying", progress=1.0)
         _install(manifest)
+        _download_full()
         _set(state="done", error="", available=manifest["version"], update=False)
     except GcdError as exc:
         _set(state="error", error=str(exc))
@@ -157,6 +158,38 @@ def _download() -> None:
     finally:
         for leftover in (PART_PATH, NEW_PATH):
             leftover.unlink(missing_ok=True)
+
+
+def _download_full() -> None:
+    """Indice completo (facoltativo): si scarica insieme all'altro, se è stato pubblicato."""
+    url = urljoin(manifest_url(), "gcd-full.json")
+    try:
+        with _open(url) as reply:
+            manifest = json.loads(reply.read(1_000_000).decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return  # non pubblicato
+        raise _network_error(exc) from exc
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise GcdError("L'indice leggero è installato, ma non quello completo: riprova.") from exc
+    _validate(manifest, "gcd-full-index")
+    _set(state="downloading", progress=0.0)
+    _fetch_file(urljoin(url, manifest["file"]), manifest)
+    _set(state="verifying", progress=1.0)
+    written, digest = 0, hashlib.sha256()
+    try:
+        with gzip.open(PART_PATH, "rb") as src, NEW_PATH.open("wb") as out:
+            while chunk := src.read(CHUNK):
+                written += len(chunk)
+                if written > manifest["size"]:
+                    break
+                digest.update(chunk)
+                out.write(chunk)
+        if written != manifest["size"] or digest.hexdigest() != manifest["sha256"]:
+            raise GcdError("L'indice completo scaricato non è integro: riprova.")
+        os.replace(NEW_PATH, FULL_PATH)
+    except (OSError, EOFError) as exc:
+        raise GcdError("Non riesco a installare l'indice completo: riprova.") from exc
 
 
 def _fetch_file(url: str, manifest: dict) -> None:

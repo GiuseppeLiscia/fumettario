@@ -3,6 +3,12 @@ import { HttpError } from './router.js'
 
 const MANIFEST = 'https://github.com/GiuseppeLiscia/fumettario/releases/download/gcd-index/gcd-index.json'
 
+// dati completi dell'albo, se l'indice completo è installato e lo contiene
+export async function gcdDetails(gcd, issueId) {
+  const { rows } = await gcd.query({ db: 'full', sql: 'SELECT data FROM details WHERE issue_id = ?', arg: String(issueId) })
+  return rows[0] ? JSON.parse(rows[0][0]) : null
+}
+
 export async function gcdLookup(gcd, code) {
   if (!gcd || ![12, 13, 14, 15, 17, 18].includes(code.length)) return null
   const query = async (sql, arg) => (await gcd.query({ sql, arg })).rows
@@ -36,18 +42,18 @@ export function registerGcdHandlers(router, { gcd }) {
       can_manage: true,
     }
   }
-  const manifest = async () => {
+  const manifest = async (url = MANIFEST, kind = 'gcd-barcode-index') => {
     let data
     try {
-      data = JSON.parse((await gcd.fetchText({ url: MANIFEST })).text)
+      data = JSON.parse((await gcd.fetchText({ url })).text)
     } catch (error) {
       throw new HttpError(502, error.message ?? 'Informazioni sull’indice non valide')
     }
     const hashes = [data.sha256, data.sha256_gz].every((h) => /^[0-9a-f]{64}$/.test(h))
-    if (data.kind !== 'gcd-barcode-index' || data.format !== 1 || !hashes || /[/\\]/.test(data.file)) {
+    if (data.kind !== kind || data.format !== 1 || !hashes || /[/\\]/.test(data.file)) {
       throw new HttpError(502, 'Le informazioni sull’indice non sono valide.')
     }
-    latest = data.version
+    if (url === MANIFEST) latest = data.version
     return data
   }
 
@@ -58,7 +64,10 @@ export function registerGcdHandlers(router, { gcd }) {
   })
   router.add('POST', '/api/gcd/download', async () => {
     const m = await manifest()
-    await gcd.download({ url: new URL(m.file, MANIFEST).href, size: m.size, sizeGz: m.size_gz, sha256: m.sha256, sha256Gz: m.sha256_gz, version: m.version })
+    const entry = (x) => ({ url: new URL(x.file, MANIFEST).href, size: x.size, sizeGz: x.size_gz, sha256: x.sha256, sha256Gz: x.sha256_gz })
+    // l'indice completo è facoltativo: se non è pubblicato si scarica solo quello leggero
+    const full = await manifest(new URL('gcd-full.json', MANIFEST).href, 'gcd-full-index').catch(() => null)
+    await gcd.download({ ...entry(m), version: m.version, full: full ? entry(full) : undefined })
     return status()
   })
 }

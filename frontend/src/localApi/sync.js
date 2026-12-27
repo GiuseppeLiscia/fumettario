@@ -3,6 +3,7 @@ import { GoogleDriveStorage } from '../sync/drive.js'
 import { ROOT, sync } from '../sync/engine.js'
 import { downloadThumbs } from '../sync/images.js'
 import { toText } from '../sync/util.js'
+import { ensureGallery, syncGallery } from './gallery.js'
 import { uploadPending } from './covers.js'
 import { HttpError } from './router.js'
 
@@ -75,6 +76,7 @@ export function registerSyncHandlers(router, { store, cloud }) {
       say('Invio delle copertine nuove…')
       const sent = library ? await uploadPending({ store, files: cloud.files, storage: drive, library }) : 0
       const stats = await sync(cloud.db, drive, cloud.deviceId(), { adopt, name: NAME, progress: say })
+      await syncGallery({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files })
       const thumbs = await downloadThumbs({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files, progress: say })
       return {
         applied: stats.applied, pushed: stats.pushed, conflicts: stats.conflicts, full_resync: stats.full_resync,
@@ -93,11 +95,13 @@ export function registerSyncHandlers(router, { store, cloud }) {
     // conta solo il nome del file: il percorso prima cambia secondo il telefono
     const sha = /([0-9a-f]{64})\.jpg/i.exec(body.src ?? '')?.[1].toLowerCase()
     if (!sha) throw new HttpError(400, `Immagine non riconosciuta: …${String(body.src).slice(-60)}`)
+    await ensureGallery(run)
     const rows = await run(
       `SELECT cover_hash FROM issue WHERE cover_hash LIKE ?
        UNION SELECT back_cover_hash FROM issue WHERE back_cover_hash LIKE ?
-       UNION SELECT image_hash FROM stories WHERE image_hash LIKE ?`,
-      [`${sha}.%`, `${sha}.%`, `${sha}.%`])
+       UNION SELECT image_hash FROM stories WHERE image_hash LIKE ?
+       UNION SELECT image_url FROM story_extra_images WHERE image_url LIKE ?`,
+      [`${sha}.%`, `${sha}.%`, `${sha}.%`, `${sha}.%`])
     const hash = rows[0]?.[0]
     if (!hash) throw new HttpError(404, 'Immagine non trovata')
     const saved = await cloud.files.fullUrl(hash)

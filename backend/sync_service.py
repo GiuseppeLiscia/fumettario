@@ -19,6 +19,7 @@ import uuid
 from pathlib import Path
 
 import cloud_google as cg
+from gallery_sync import sync_gallery
 import sync_engine as se
 import sync_schema as ss
 
@@ -321,6 +322,7 @@ def _run(job: Job, user_dir, data_dir, adopt, transport) -> None:
         engine = se.LocalEngine(job.db_path)
         stats = se.sync(engine, storage, device_for(job.db_path), adopt=adopt, name=job.library,
                         progress=job.say, workers=se.WORKERS)
+        sync_gallery(engine, storage, stats["library_id"], Path(job.db_path).parent) # immagini aggiuntive
         _remember_cloud(job.db_path, load_settings(user_dir)["provider"])
         job.stats = {key: stats[key] for key in PUBLIC_STATS}
         job.message = ""

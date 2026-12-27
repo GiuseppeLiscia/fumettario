@@ -1,6 +1,7 @@
 // Sostituisce fetch per gli indirizzi /api: la richiesta viene risolta dal database del telefono.
 // Tutto il resto (indirizzi esterni) passa al fetch vero.
 import { registerCoverHandlers } from './covers.js'
+import { registerGalleryHandlers } from './gallery.js'
 import { registerGcdHandlers } from './gcd.js'
 import { registerHandlers } from './handlers.js'
 import { registerLookupHandlers } from './lookup.js'
@@ -14,6 +15,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerIssueHandlers(router, { transaction })
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
+  registerGalleryHandlers(router, { files: images })
   registerCoverHandlers(router, { store, files: images })
   const syncing = cloud ? registerSyncHandlers(router, { store, cloud }) : () => false
   const json = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), {
@@ -35,7 +37,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
     try {
       let body
       if (typeof init.body === 'string' && init.body) body = JSON.parse(init.body)
-      else if (init.body instanceof Blob && url.pathname.endsWith('/cover')) body = init.body // foto di copertina
+      else if (init.body instanceof Blob && /\/(cover|images)$/.test(url.pathname)) body = init.body // foto di copertina
       else if (init.body) throw new HttpError(400, 'I file non si possono ancora caricare dal telefono')
       return json(200, await match.handler({ run, query: url.searchParams, params: match.params, body }))
     } catch (error) {

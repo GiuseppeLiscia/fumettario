@@ -13,6 +13,7 @@ export function StoryGallery({ storyId }) {
   const [images, setImages] = useState(null) // null: non disponibile
   const [message, setMessage] = useState('')
   const base = `/api/stories/${storyId}/images`
+  const [full, setFull] = useState({}) // sul telefono: originale scaricato toccando la miniatura
 
   useEffect(() => {
     if (storyId) call(base).then(setImages, () => {})
@@ -44,6 +45,15 @@ export function StoryGallery({ storyId }) {
     )
   }
 
+  const open = (e, src) => {
+    if (!src?.includes('/thumbs/')) return
+    e.preventDefault()
+    call('/api/sync/original', { method: 'POST', body: JSON.stringify({ src, download: true }) }).then(
+      (data) => setFull((prev) => ({ ...prev, [src]: data.url })),
+      (error) => setMessage(error.message),
+    )
+  }
+
   return (
     <div>
       <h3>Altre immagini</h3>
@@ -52,8 +62,8 @@ export function StoryGallery({ storyId }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.75rem' }}>
         {images.map((i) => (
           <div key={i.id} style={{ display: 'grid', gap: '0.25rem', justifyItems: 'center' }}>
-            <a href={i.image_url} target="_blank" rel="noreferrer">
-              <img src={i.image_url} alt="" style={{ height: 120, maxWidth: 160, objectFit: 'contain' }} />
+            <a href={i.image_url} target="_blank" rel="noreferrer" onClick={(e) => open(e, i.image_url)}>
+              <img src={full[i.image_url] ?? i.image_url} alt="" style={full[i.image_url] ? { maxWidth: '80vw' } : { height: 120, maxWidth: 160, objectFit: 'contain' }} />
             </a>
             <button type="button" onClick={() => remove(i.id)} aria-label="Rimuovi immagine">✕</button>
           </div>

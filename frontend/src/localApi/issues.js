@@ -1,4 +1,5 @@
 // Albi sul telefono: modifica, creazione, duplicazione, crediti, storie, serie ed elenchi (come i router Python).
+import { ensureGallery } from './gallery.js'
 import { HttpError } from './router.js'
 import { selectObjects, tableColumns } from './serialize.js'
 
@@ -97,6 +98,7 @@ export function registerIssueHandlers(router, { transaction }) {
 
     await clone(run, 'creators', 'issue_id', 'role, name, sort_name', source.issue_id, issueId)
     await clone(run, 'characters', 'issue_id', 'name, sort_name, real_name', source.issue_id, issueId)
+    await ensureGallery(run)
     const storyCols = (await columns('stories', ['id', 'issue_id', 'image_url'])).join(', ')
     for (const [storyId] of await run('SELECT id FROM stories WHERE issue_id = ? ORDER BY position, id', [source.issue_id])) {
       await run(
@@ -104,6 +106,7 @@ export function registerIssueHandlers(router, { transaction }) {
          SELECT ?, ${storyCols}, ${external('image_url')}, image_hash FROM stories WHERE id = ?`,
         [issueId, storyId])
       const newStory = (await run('SELECT max(id) FROM stories'))[0][0]
+      await clone(run, 'story_extra_images', 'story_id', 'image_url', storyId, newStory)
       await clone(run, 'story_creators', 'story_id', 'role, name, sort_name', storyId, newStory)
       await clone(run, 'story_characters', 'story_id', 'name, sort_name, real_name', storyId, newStory)
     }

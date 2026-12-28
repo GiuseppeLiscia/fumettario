@@ -16,6 +16,7 @@ import { uuid4 } from '../../frontend/src/sync/util.js'
 
 const googleAuth = registerPlugin('GoogleAuth')
 const gcdIndex = registerPlugin('GcdIndex')
+const appLock = registerPlugin('AppLock')
 // stesso nome di dispositivo della pagina strumenti
 function deviceId() {
   let id = localStorage.getItem('deviceId')
@@ -55,7 +56,7 @@ async function start() {
   const thumbs = await openThumbFiles().catch(() => null)
   if (thumbs) setImageResolver((hash) => thumbs.url(hash))
   const cloud = thumbs && { db, files: thumbs, deviceId, authorize: async (options) => (await googleAuth.authorize(options)).accessToken }
-  window.fetch = createLocalFetch({ gcd: gcdIndex, cloud, images: thumbs, run: db.run, transaction: db.transaction, locales, store, realFetch: window.fetch.bind(window), onMissing: rememberMissing })
+  window.fetch = createLocalFetch({ lock: appLock, gcd: gcdIndex, cloud, images: thumbs, run: db.run, transaction: db.transaction, locales, store, realFetch: window.fetch.bind(window), onMissing: rememberMissing })
   await initI18n().catch(() => {})
   // tasto indietro: chiude finestra, menu o dettaglio; se non c'è nulla da chiudere l'app va in secondo piano
   CapacitorApp.addListener('backButton', () => {

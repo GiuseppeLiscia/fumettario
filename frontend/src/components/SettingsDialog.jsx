@@ -15,6 +15,7 @@ import {
 } from '../lib/settings'
 import { playBeep } from '../lib/sound'
 import { GcdIndexPanel } from './GcdIndexPanel'
+import { LockSetting } from './LockSetting'
 
 const TABS = [
   ['generale', 'Generale'],
@@ -191,6 +192,7 @@ export function SettingsDialog({ onClose }) {
                   "All'apertura del programma controlla se è disponibile una nuova versione dell'applicazione.")}
                 {wide && select('set-dblclick', 'Azione al doppio click sul fumetto', draft.doubleClick, (v) => set('doubleClick', v),
                   DOUBLE_CLICK_OPTIONS)}
+                <LockSetting />
               </>
             )}
 

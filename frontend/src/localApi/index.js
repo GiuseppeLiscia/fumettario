@@ -10,13 +10,19 @@ import { registerIssueHandlers } from './issues.js'
 import { registerSyncHandlers } from './sync.js'
 import { HttpError, createRouter } from './router.js'
 
-export function createLocalFetch({ run, locales, store, realFetch, onMissing = () => {}, transaction = (fn) => fn(run), cloud = null, images = null, gcd = null }) {
+export function createLocalFetch({ run, locales, store, realFetch, onMissing = () => {}, transaction = (fn) => fn(run), cloud = null, images = null, gcd = null, lock = null }) {
   const router = createRouter()
   registerHandlers(router, { store, locales })
   registerIssueHandlers(router, { transaction })
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
   registerLoanHandlers(router)
+  if (lock) {
+    router.add('GET', '/api/lock', async () => lock.status())
+    router.add('PUT', '/api/lock', async ({ body }) => lock.setEnabled({ enabled: Boolean(body.enabled) }).catch((error) => {
+      throw new HttpError(400, error.message)
+    }))
+  }
   registerGalleryHandlers(router, { files: images })
   registerCoverHandlers(router, { store, files: images, gcd })
   const syncing = cloud ? registerSyncHandlers(router, { store, cloud }) : () => false

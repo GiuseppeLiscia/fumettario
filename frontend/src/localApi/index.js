@@ -3,6 +3,7 @@
 import { registerCoverHandlers } from './covers.js'
 import { registerGalleryHandlers } from './gallery.js'
 import { registerGcdHandlers } from './gcd.js'
+import { registerFilterHandlers } from './filters.js'
 import { registerHandlers } from './handlers.js'
 import { registerLookupHandlers } from './lookup.js'
 import { registerListManagerHandlers } from './lists.js'
@@ -13,6 +14,7 @@ import { HttpError, createRouter } from './router.js'
 
 export function createLocalFetch({ run, locales, store, realFetch, onMissing = () => {}, transaction = (fn) => fn(run), cloud = null, images = null, gcd = null, lock = null }) {
   const router = createRouter()
+  registerFilterHandlers(router) // prima degli altri: sostituisce la ricerca semplice
   registerHandlers(router, { store, locales })
   registerIssueHandlers(router, { transaction })
   registerLookupHandlers(router, { realFetch, gcd })

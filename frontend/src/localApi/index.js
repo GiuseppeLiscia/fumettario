@@ -8,6 +8,7 @@ import { registerHandlers } from './handlers.js'
 import { registerLookupHandlers } from './lookup.js'
 import { registerListManagerHandlers } from './lists.js'
 import { registerLoanHandlers } from './loans.js'
+import { registerStatisticsHandlers } from './statistics.js'
 import { registerIssueHandlers } from './issues.js'
 import { registerSyncHandlers } from './sync.js'
 import { HttpError, createRouter } from './router.js'
@@ -20,6 +21,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
   registerLoanHandlers(router)
+  registerStatisticsHandlers(router)
   registerListManagerHandlers(router, { transaction })
   if (lock) {
     router.add('GET', '/api/lock', async () => lock.status())

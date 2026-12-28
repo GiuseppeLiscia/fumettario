@@ -34,6 +34,33 @@ async function insert(run, table, data) {
 const one = async (run, table, id) => (await selectObjects(run, table, `WHERE ${table[0]}.id = ?`, [Number(id)]))[0]
 const need = async (run, table, id, message) => (await one(run, table, id)) ?? (() => { throw new HttpError(404, message) })()
 
+// solo i valori diversi da quelli salvati: una riga non toccata non deve risultare modificata
+export async function changedOnly(run, table, id, data) {
+  const cols = Object.keys(data)
+  if (!cols.length) return []
+  const [row] = await run(`SELECT ${cols.join(', ')} FROM ${table} WHERE id = ?`, [Number(id)])
+  return cols.map((c, i) => [c, data[c], row[i]]).filter(([, next, old]) => next !== old)
+}
+
+export async function update(run, table, id, data) {
+  const diff = await changedOnly(run, table, id, data)
+  if (diff.length) await run(`UPDATE ${table} SET ${diff.map(([c]) => `${c} = ?`).join(', ')} WHERE id = ?`, [...diff.map((d) => d[1]), Number(id)])
+  return diff.length > 0
+}
+
+const PEOPLE = { creators: ['role', 'name', 'sort_name'], characters: ['name', 'sort_name', 'real_name'] }
+
+// vero se creatori e personaggi salvati sono già quelli richiesti
+async function samePeople(run, key, id, prefix, data) {
+  for (const [kind, cols] of Object.entries(PEOPLE)) {
+    const old = await run(`SELECT ${cols.join(', ')} FROM ${prefix}${kind} WHERE ${key} = ? ORDER BY id`, [id])
+    const next = (data[kind] ?? []).filter((c) => trim(c.name))
+      .map((c) => cols.map((col) => (col === 'role' ? trim(c.role) ?? 'Creatore' : trim(c[col]))))
+    if (JSON.stringify(old.map((r) => cols.map((_, i) => r[i]))) !== JSON.stringify(next)) return false
+  }
+  return true
+}
+
 // copia righe figlie cambiando il riferimento al padre
 const clone = (run, table, key, cols, from, to) =>
   run(`INSERT INTO ${table} (${key}, ${cols}) SELECT ?, ${cols} FROM ${table} WHERE ${key} = ? ORDER BY id`, [to, from])
@@ -78,8 +105,7 @@ export function registerIssueHandlers(router, { transaction }) {
   router.add('PATCH', '/api/issues/:id', async ({ run, params, body }) => {
     await need(run, 'issue', params.id, 'Albo non trovato')
     const data = issueData(body)
-    const cols = Object.keys(data)
-    if (cols.length) await run(`UPDATE issue SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`, [...Object.values(data), Number(params.id)])
+    await update(run, 'issue', params.id, data)
     return one(run, 'issue', params.id)
   })
 
@@ -121,9 +147,11 @@ export function registerIssueHandlers(router, { transaction }) {
     const id = Number(params.id)
     await need(run, 'issue', id, 'Albo non trovato')
     if (body.creators?.length > 200 || body.characters?.length > 200) throw new HttpError(400, 'Troppe voci')
-    await run('DELETE FROM creators WHERE issue_id = ?', [id])
-    await run('DELETE FROM characters WHERE issue_id = ?', [id])
-    await addPeople(run, 'issue_id', id, '', body)
+    if (!(await samePeople(run, 'issue_id', id, '', body))) {
+      await run('DELETE FROM creators WHERE issue_id = ?', [id])
+      await run('DELETE FROM characters WHERE issue_id = ?', [id])
+      await addPeople(run, 'issue_id', id, '', body)
+    }
     return {
       creators: await selectObjects(run, 'creators', 'WHERE c.issue_id = ? ORDER BY c.id', [id]),
       characters: await selectObjects(run, 'characters', 'WHERE c.issue_id = ? ORDER BY c.id', [id]),
@@ -146,16 +174,20 @@ export function registerIssueHandlers(router, { transaction }) {
       const data = {
         position, title: trim(item.title), issue_number: trim(item.issue_number), start_page: item.start_page ?? 0,
         pages: item.pages ?? null, color: item.color || null, rating: item.rating || null,
-        plot: item.plot || null, notes: item.notes || null, updated_at: now,
+        plot: item.plot || null, notes: item.notes || null,
       }
       let id = item.id
       if (existing.includes(id)) {
-        await run(`UPDATE stories SET ${Object.keys(data).map((c) => `${c} = ?`).join(', ')} WHERE id = ?`, [...Object.values(data), id])
-        await deleteStoryPeople(run, id)
+        const same = await samePeople(run, 'story_id', id, 'story_', item)
+        if (!same) {
+          await deleteStoryPeople(run, id)
+          await addPeople(run, 'story_id', id, 'story_', item)
+        }
+        if ((await update(run, 'stories', id, data)) || !same) await run('UPDATE stories SET updated_at = ? WHERE id = ?', [now, id])
       } else {
-        id = await insert(run, 'stories', { ...data, issue_id: issueId })
+        id = await insert(run, 'stories', { ...data, updated_at: now, issue_id: issueId })
+        await addPeople(run, 'story_id', id, 'story_', item)
       }
-      await addPeople(run, 'story_id', id, 'story_', item)
     }
     return storiesOf(run, issueId)
   }))

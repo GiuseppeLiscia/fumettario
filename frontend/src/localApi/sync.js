@@ -79,7 +79,7 @@ export function registerSyncHandlers(router, { store, cloud }) {
       await syncGallery({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files })
       const thumbs = await downloadThumbs({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files, progress: say })
       return {
-        applied: stats.applied, pushed: stats.pushed, conflicts: stats.conflicts, full_resync: stats.full_resync,
+        applied: stats.applied, pushed: stats.pushed, conflicts: stats.conflicts, compacted: stats.compacted, full_resync: stats.full_resync,
         images_down: thumbs.downloaded, images_up: sent, missing_files: 0,
       }
     }

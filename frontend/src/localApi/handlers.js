@@ -1,5 +1,6 @@
 // Gestori delle chiamate /api per l'app del telefono (sola lettura nella prima versione).
 // Ogni gestore riproduce la risposta del corrispondente router Python.
+import { update } from './issues.js'
 import { HttpError } from './router.js'
 import { selectEntities, selectObjects } from './serialize.js'
 
@@ -136,8 +137,7 @@ export function registerHandlers(router, { store, locales }) {
   router.add('PATCH', '/api/copies/:id', async ({ run, params, body }) => {
     if (!(await oneCopy(run, params.id))) throw new HttpError(404, 'Copia non trovata')
     const data = checkCopyData(body ?? {}, true)
-    const cols = Object.keys(data)
-    if (cols.length) await run(`UPDATE copies SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`, [...Object.values(data).map(bool), Number(params.id)])
+    await update(run, 'copies', params.id, Object.fromEntries(Object.entries(data).map(([k, v]) => [k, bool(v)])))
     return oneCopy(run, params.id)
   })
   router.add('DELETE', '/api/copies/:id', async ({ run, params }) => {

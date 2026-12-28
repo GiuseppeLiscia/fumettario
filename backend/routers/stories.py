@@ -51,6 +51,16 @@ def get_stories(issue_id: int, session: Session = Depends(get_session)):
     return load_stories(issue_id, session)
 
 
+def _same_people(session, story_id: int, item) -> bool:
+    creators = session.exec(select(StoryCreator).where(StoryCreator.story_id == story_id).order_by(StoryCreator.id)).all()
+    characters = session.exec(select(StoryCharacter).where(StoryCharacter.story_id == story_id).order_by(StoryCharacter.id)).all()
+    return [(c.role, c.name, c.sort_name) for c in creators] == [
+        (c.role.strip() or "Creatore", c.name.strip(), (c.sort_name or "").strip() or None) for c in item.creators if c.name.strip()
+    ] and [(c.name, c.sort_name, c.real_name) for c in characters] == [
+        (c.name.strip(), (c.sort_name or "").strip() or None, (c.real_name or "").strip() or None) for c in item.characters if c.name.strip()
+    ]
+
+
 @router.put("/issues/{issue_id}/stories")
 def set_stories(
     issue_id: int, data: StoriesIn, session: Session = Depends(get_session)
@@ -72,18 +82,27 @@ def set_stories(
     now = datetime.now().replace(microsecond=0).isoformat()
     for position, item in enumerate(data.stories):
         story = existing.get(item.id) if item.id in existing else Story(issue_id=issue_id)
-        story.position = position
-        story.title = (item.title or "").strip() or None
-        story.issue_number = (item.issue_number or "").strip() or None
-        story.start_page = item.start_page
-        story.pages = item.pages
-        story.color = item.color or None
-        story.rating = item.rating or None
-        story.plot = item.plot or None
-        story.notes = item.notes or None
-        story.updated_at = now
-        session.add(story)
-        session.flush()
+        values = {
+            "position": position,
+            "title": (item.title or "").strip() or None,
+            "issue_number": (item.issue_number or "").strip() or None,
+            "start_page": item.start_page,
+            "pages": item.pages,
+            "color": item.color or None,
+            "rating": item.rating or None,
+            "plot": item.plot or None,
+            "notes": item.notes or None,
+        }
+        # si riscrive solo ciò che è cambiato
+        same = story.id is not None and _same_people(session, story.id, item)
+        if not same or any(getattr(story, k) != v for k, v in values.items()):
+            for k, v in values.items():
+                setattr(story, k, v)
+            story.updated_at = now
+            session.add(story)
+            session.flush()
+        if same:
+            continue
 
         for model in (StoryCreator, StoryCharacter):
             for row in session.exec(select(model).where(model.story_id == story.id)).all():

@@ -859,6 +859,35 @@ def _decode(data) -> list:
     return [json.loads(line) for line in gzip.decompress(data).decode("utf-8").split("\n") if line.strip()]
 
 
+COMPACT_FROM = 10  # con almeno tanti segmenti propri si compattano
+
+
+def _compacted_upto(storage, lib, dev) -> int:
+    raw = storage.read(f"{ROOT}/{lib}/devices/{dev}/compacted.json")
+    return json.loads(raw)["upto"] if raw else 0
+
+
+def compact(storage, lib, dev) -> int:
+    """Riunisce i segmenti di un dispositivo (solo i propri) tenendo di ogni record la versione più recente.
+    Il risultato prende il numero dell'ultimo, così chi era rimasto indietro lo legge lo stesso."""
+    seg = _segments(storage, lib, dev)
+    if len(seg) < COMPACT_FROM:
+        return 0
+    latest = {}
+    for _n, path in seg:
+        for r in _decode(storage.read(path)):
+            key = (r["t"], r["id"])
+            old = latest.pop(key, None)
+            latest[key] = old if old and old["ts"] > r["ts"] else r
+    last, target = seg[-1]
+    # prima il segnale che autorizza il salto di numeri, poi il contenuto, infine le eliminazioni
+    storage.write(f"{ROOT}/{lib}/devices/{dev}/compacted.json", json.dumps({"upto": last}).encode("utf-8"))
+    storage.write(target, _encode(latest.values()))
+    for _n, path in seg[:-1]:
+        storage.delete(path)
+    return len(seg) - 1
+
+
 def _reset_cursors(ctx) -> None:
     """Riparte da zero con questo cloud (o questo dispositivo): rilegge tutto e rimanda tutto."""
     ctx.run("DELETE FROM sync_meta WHERE key LIKE 'cursor:%' OR key IN ('push_ts', 'seq')")
@@ -960,7 +989,7 @@ def sync(engine, storage, device_id, adopt=None, name=None, files_dir=None, imag
                 # all'inizio (nessun segmento ancora letto) i numeri possono partire da qualsiasi valore;
                 # dopo, ogni segmento deve seguire il precedente
                 previous = new[i - 1][0] if i else (cur if cur > 0 and dev != device_id else None)
-                if previous is not None and n != previous + 1:
+                if previous is not None and n != previous + 1 and n != _compacted_upto(storage, lib, dev):
                     raise SyncError(f"Mancano dei segmenti di {dev} (serve uno snapshot, non ancora implementato).")
             for n, path in new:
                 records.extend(_decode(storage.read(path)))
@@ -1004,5 +1033,6 @@ def sync(engine, storage, device_id, adopt=None, name=None, files_dir=None, imag
             _set_meta(ctx, "push_ts", max(r["ts"] for r in out))
             stats["pushed"] = len(out)
         _set_meta(ctx, "last_sync", _now())
+    stats["compacted"] = compact(storage, lib, device_id)
     stats["library_id"] = lib
     return stats

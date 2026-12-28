@@ -30,9 +30,19 @@ def set_credits(
     if len(data.creators) > 200 or len(data.characters) > 200:
         raise HTTPException(status_code=400, detail="Troppe voci")
 
-    for model in (Creator, Character):
-        for row in session.exec(select(model).where(model.issue_id == issue_id)).all():
-            session.delete(row)
+    # se creatori e personaggi sono già questi non si riscrive nulla (la sincronizzazione lo vedrebbe come modifica)
+    creators = session.exec(select(Creator).where(Creator.issue_id == issue_id).order_by(Creator.id)).all()
+    characters = session.exec(select(Character).where(Character.issue_id == issue_id).order_by(Character.id)).all()
+    old = ([(c.role, c.name, c.sort_name) for c in creators], [(c.name, c.sort_name, c.real_name) for c in characters])
+    new = (
+        [(c.role.strip() or "Creatore", c.name.strip(), (c.sort_name or "").strip() or None) for c in data.creators if c.name.strip()],
+        [(c.name.strip(), (c.sort_name or "").strip() or None, (c.real_name or "").strip() or None) for c in data.characters if c.name.strip()],
+    )
+    if old == new:
+        return get_credits(issue_id, session)
+
+    for row in [*creators, *characters]:
+        session.delete(row)
     session.flush()
 
     for c in data.creators:

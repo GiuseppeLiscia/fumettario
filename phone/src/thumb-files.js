@@ -83,6 +83,18 @@ export async function openThumbFiles() {
     async saveFull(name, bytes) {
       await Filesystem.writeFile({ path: `full/${name}`, data: toBase64(bytes), directory: Directory.Data, recursive: true })
     },
+    // nome e dimensione di ogni immagine conservata sul telefono
+    async sizes() {
+      const all = []
+      for (const path of [DIR, ORIGINALS, 'full']) {
+        try {
+          all.push(...(await Filesystem.readdir({ path, directory: Directory.Data })).files)
+        } catch {
+          // cartella non ancora creata
+        }
+      }
+      return all.map(({ name, size }) => ({ name, size }))
+    },
     async list() {
       names = await listNames()
       return names

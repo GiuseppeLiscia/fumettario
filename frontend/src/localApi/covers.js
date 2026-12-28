@@ -23,7 +23,25 @@ export async function uploadPending({ store, files, storage, library }) {
   return sent
 }
 
-export function registerCoverHandlers(router, { store, files }) {
+export function registerCoverHandlers(router, { store, files, gcd }) {
+  router.add('GET', '/api/account/storage', async ({ run }) => {
+    // con SELECT: il telefono legge solo così (un PRAGMA diretto viene rifiutato)
+    const [[bytes]] = await run('SELECT p.page_count * s.page_size AS bytes FROM pragma_page_count() AS p, pragma_page_size() AS s')
+    // le immagini delle storie si riconoscono dall'impronta; tutto il resto sono copertine
+    const stories = new Set()
+    for (const table of ['stories', 'story_extra_images']) {
+      const column = table === 'stories' ? 'image_hash' : 'image_url'
+      const rows = await run(`SELECT ${column} FROM ${table} WHERE ${column} IS NOT NULL`).catch(() => [])
+      for (const [hash] of rows) stories.add(String(hash).split('.')[0])
+    }
+    const sizes = { database: bytes, covers: 0, story_images: 0 }
+    for (const { name, size } of (await files?.sizes?.()) ?? []) sizes[stories.has(name.split('.')[0]) ? 'story_images' : 'covers'] += size
+    const info = await gcd?.info?.()
+    if (info) sizes.indices = (info.size ?? 0) + (info.full_size ?? 0)
+    const total = Object.values(sizes).reduce((a, b) => a + b, 0)
+    return { database: 'Telefono', sizes, total, all_libraries: total }
+  })
+
   const setImage = async (run, id, side, url, hash) => {
     const columns = COLUMNS[side ?? 'front']
     if (!columns) throw new HttpError(422, 'Lato non valido')

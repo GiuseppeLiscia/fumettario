@@ -580,6 +580,33 @@ async function segments(storage, lib, dev) {
   return out.sort((a, b) => a[0] - b[0])
 }
 
+const COMPACT_FROM = 10 // con almeno tanti segmenti propri si compattano
+
+async function compactedUpto(storage, lib, dev) {
+  const raw = await storage.read(`${ROOT}/${lib}/devices/${dev}/compacted.json`)
+  return raw ? JSON.parse(toText(raw)).upto : 0
+}
+
+// Riunisce i segmenti di un dispositivo (solo i propri), come compact() di sync_engine.py
+export async function compact(storage, lib, dev) {
+  const seg = await segments(storage, lib, dev)
+  if (seg.length < COMPACT_FROM) return 0
+  const latest = new Map()
+  for (const [, path] of seg) {
+    for (const r of await decode(await storage.read(path))) {
+      const key = `${r.t}|${r.id}`
+      const old = latest.get(key)
+      latest.delete(key)
+      latest.set(key, old && old.ts > r.ts ? old : r)
+    }
+  }
+  const [last, target] = seg[seg.length - 1]
+  await storage.write(`${ROOT}/${lib}/devices/${dev}/compacted.json`, toBytes(JSON.stringify({ upto: last })))
+  await storage.write(target, await encode([...latest.values()]))
+  for (const [, path] of seg.slice(0, -1)) await storage.remove(path)
+  return seg.length - 1
+}
+
 async function encode(records) {
   return gzip(toBytes(records.map((r) => canonAscii(r) + '\n').join('')))
 }
@@ -650,12 +677,12 @@ export async function sync(db, storage, deviceId, { adopt = null, name = null, p
       let cur = Number(await meta(ctx, `cursor:${dev}`, 0))
       if (dev === deviceId) cur = Math.max(cur, Number(await meta(ctx, 'seq', 0))) // dei propri si leggono solo quelli mai visti
       const fresh = (await segments(storage, lib, dev)).filter(([n]) => n > cur)
-      fresh.forEach(([n], i) => {
+      for (const [i, [n]] of fresh.entries()) {
         const previous = i ? fresh[i - 1][0] : cur > 0 && dev !== deviceId ? cur : null
-        if (previous !== null && n !== previous + 1) {
+        if (previous !== null && n !== previous + 1 && n !== (await compactedUpto(storage, lib, dev))) {
           throw new SyncError(`Mancano dei segmenti di ${dev} (serve uno snapshot, non ancora implementato).`)
         }
-      })
+      }
       for (const [n, path] of fresh) {
         records.push(...(await decode(await storage.read(path))))
         cursors[dev] = n
@@ -690,6 +717,7 @@ export async function sync(db, storage, deviceId, { adopt = null, name = null, p
     }
     await setMeta(ctx, 'last_sync', now())
   })
+  stats.compacted = await compact(storage, lib, deviceId)
   stats.library_id = lib
   return stats
 }

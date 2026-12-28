@@ -16,7 +16,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
   registerGalleryHandlers(router, { files: images })
-  registerCoverHandlers(router, { store, files: images })
+  registerCoverHandlers(router, { store, files: images, gcd })
   const syncing = cloud ? registerSyncHandlers(router, { store, cloud }) : () => false
   const json = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), {
     status, headers: { 'Content-Type': 'application/json' },

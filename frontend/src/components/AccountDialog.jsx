@@ -19,6 +19,7 @@ const STORAGE_PARTS = [
   ['covers', 'Copertine', '#f59e0b'],
   ['story_images', 'Immagini delle storie', '#10b981'],
   ['backups', 'Backup', '#8b8b9a'],
+  ['indices', 'Indici dei codici a barre', '#0ea5e9'], // solo sul telefono
 ]
 const EMPTY_PW = { current: '', next: '', confirm: '' }
 
@@ -162,6 +163,7 @@ export function AccountDialog({ onClose, onLogout, onSaved }) {
   const shownAvatar = avatar.remove ? null : (avatar.preview ?? loaded?.avatar_url ?? null)
   const sizes = storage.data?.sizes
   const total = storage.data?.total ?? 0
+  const parts = STORAGE_PARTS.filter(([key]) => sizes?.[key] !== undefined)
 
   return createPortal(
     <div className="modal-backdrop" role="presentation">
@@ -308,14 +310,14 @@ export function AccountDialog({ onClose, onLogout, onSaved }) {
                   <>
                     <p className="acc-hint">Archivio «{storage.data.database}»</p>
                     <div className="acc-meter" role="img" aria-label={`Spazio utilizzato: ${humanSize(total)}`}>
-                      {STORAGE_PARTS.map(([key, , color]) =>
+                      {parts.map(([key, , color]) =>
                         sizes[key] > 0 ? (
                           <span key={key} style={{ width: `${(sizes[key] / total) * 100}%`, background: color }} />
                         ) : null,
                       )}
                     </div>
                     <div className="acc-legend">
-                      {STORAGE_PARTS.map(([key, label, color]) => (
+                      {parts.map(([key, label, color]) => (
                         <div className="acc-legend-row" key={key} data-part={key}>
                           <span className="acc-dot" style={{ background: color }} />
                           <span>{label}</span>

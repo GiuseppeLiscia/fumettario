@@ -5,6 +5,7 @@ import { registerGalleryHandlers } from './gallery.js'
 import { registerGcdHandlers } from './gcd.js'
 import { registerHandlers } from './handlers.js'
 import { registerLookupHandlers } from './lookup.js'
+import { registerListManagerHandlers } from './lists.js'
 import { registerLoanHandlers } from './loans.js'
 import { registerIssueHandlers } from './issues.js'
 import { registerSyncHandlers } from './sync.js'
@@ -17,6 +18,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
   registerLoanHandlers(router)
+  registerListManagerHandlers(router, { transaction })
   if (lock) {
     router.add('GET', '/api/lock', async () => lock.status())
     router.add('PUT', '/api/lock', async ({ body }) => lock.setEnabled({ enabled: Boolean(body.enabled) }).catch((error) => {

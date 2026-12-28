@@ -212,7 +212,7 @@ export function ListManagerDialog({ onClose }) {
     if (e.shiftKey && anchor.current !== null) {
       const [from, to] = [anchor.current, index].sort((a, b) => a - b)
       select(visible.slice(from, to + 1).map((i) => i.name))
-    } else if (e.ctrlKey || e.metaKey) {
+    } else if (e.ctrlKey || e.metaKey || window.matchMedia('(pointer: coarse)').matches) { // sul tocco non c'è Ctrl
       select(selectedSet.has(name) ? selected.filter((n) => n !== name) : [...selected, name])
       anchor.current = index
     } else {

@@ -5,6 +5,7 @@ import { registerGalleryHandlers } from './gallery.js'
 import { registerGcdHandlers } from './gcd.js'
 import { registerHandlers } from './handlers.js'
 import { registerLookupHandlers } from './lookup.js'
+import { registerLoanHandlers } from './loans.js'
 import { registerIssueHandlers } from './issues.js'
 import { registerSyncHandlers } from './sync.js'
 import { HttpError, createRouter } from './router.js'
@@ -15,6 +16,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerIssueHandlers(router, { transaction })
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
+  registerLoanHandlers(router)
   registerGalleryHandlers(router, { files: images })
   registerCoverHandlers(router, { store, files: images, gcd })
   const syncing = cloud ? registerSyncHandlers(router, { store, cloud }) : () => false

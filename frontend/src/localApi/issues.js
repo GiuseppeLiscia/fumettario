@@ -5,7 +5,7 @@ import { selectObjects, tableColumns } from './serialize.js'
 
 const TEXT = ['title', 'release_date', 'authors', 'barcode', 'subtitle', 'plot', 'genres', 'language', 'color', 'format', 'publisher', 'variant', 'dimensions']
 const RANGES = { pages: [0, 100000], pub_day: [1, 31], pub_month: [1, 12], pub_year: [1800, 2100] }
-const LISTS = ['format', 'language', 'color', 'storage_box', 'genre', 'publisher', 'owner']
+const LISTS = ['format', 'language', 'color', 'storage_box', 'genre', 'publisher', 'owner', 'borrower']
 const bad = (message) => { throw new HttpError(422, message) }
 const trim = (v) => (v ?? '').trim() || null
 

@@ -9,6 +9,9 @@ import { registerLookupHandlers } from './lookup.js'
 import { registerListManagerHandlers } from './lists.js'
 import { registerLoanHandlers } from './loans.js'
 import { registerStatisticsHandlers } from './statistics.js'
+import { registerExportHandlers } from './export.js'
+import { registerPrintHandlers } from './print.js'
+import { registerImportHandlers } from './import.js'
 import { registerIssueHandlers } from './issues.js'
 import { registerSyncHandlers } from './sync.js'
 import { HttpError, createRouter } from './router.js'
@@ -21,6 +24,9 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
   registerLookupHandlers(router, { realFetch, gcd })
   registerGcdHandlers(router, { gcd })
   registerLoanHandlers(router)
+  registerImportHandlers(router, { transaction })
+  registerPrintHandlers(router, { store })
+  registerExportHandlers(router)
   registerStatisticsHandlers(router)
   registerListManagerHandlers(router, { transaction })
   if (lock) {
@@ -51,7 +57,7 @@ export function createLocalFetch({ run, locales, store, realFetch, onMissing = (
     try {
       let body
       if (typeof init.body === 'string' && init.body) body = JSON.parse(init.body)
-      else if (init.body instanceof Blob && /\/(cover|images)$/.test(url.pathname)) body = init.body // foto di copertina
+      else if (init.body instanceof Blob && /\/(cover|images|import)$/.test(url.pathname)) body = init.body // foto di copertina
       else if (init.body) throw new HttpError(400, 'I file non si possono ancora caricare dal telefono')
       return json(200, await match.handler({ run, query: url.searchParams, params: match.params, body }))
     } catch (error) {

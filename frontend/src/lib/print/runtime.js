@@ -33,6 +33,11 @@ export async function printHtml(html) {
       setTimeout(() => reject(new Error('Impossibile preparare la stampa.')), 15000)
     })
     await waitForImages(frame.contentDocument)
+    if (window.fumettarioPrint) {
+      // sul telefono la pagina va alla stampa di Android
+      await window.fumettarioPrint(frame.contentDocument)
+      return
+    }
     const win = frame.contentWindow
     win.focus()
     win.print() // si ferma finché la finestra di stampa del browser è aperta

@@ -38,7 +38,14 @@ export function ExportDialog({ kind, name, onClose }) {
     setBusy(true)
     setMessage('')
     try {
-      if ('showSaveFilePicker' in window) {
+      if (window.fumettarioSaveFile) {
+        // sul telefono: si crea il file e si sceglie dove salvarlo o a chi inviarlo
+        const res = await fetch(url)
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.detail)
+        await window.fumettarioSaveFile(suggested, data.text)
+        setMessage('File creato.')
+      } else if ('showSaveFilePicker' in window) {
         let handle
         try {
           handle = await window.showSaveFilePicker({

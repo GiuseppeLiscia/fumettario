@@ -3,6 +3,8 @@
 import '../../frontend/src/index.css'
 import { App as CapacitorApp } from '@capacitor/app'
 import { registerPlugin } from '@capacitor/core'
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from '../../frontend/src/App.jsx'
@@ -17,6 +19,34 @@ import { uuid4 } from '../../frontend/src/sync/util.js'
 const googleAuth = registerPlugin('GoogleAuth')
 const gcdIndex = registerPlugin('GcdIndex')
 const appLock = registerPlugin('AppLock')
+const printer = registerPlugin('Printer')
+
+// le immagini vanno dentro la pagina: la stampa non può leggere i file dell'app
+window.fumettarioPrint = async (doc) => {
+  for (const img of doc.images) {
+    if (!img.naturalWidth || img.src.startsWith('data:')) continue
+    const canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    canvas.getContext('2d').drawImage(img, 0, 0)
+    try {
+      img.src = canvas.toDataURL('image/jpeg', 0.85)
+    } catch {
+      // immagine di un altro sito: resta com'è
+    }
+  }
+  await printer.print({ html: `<!doctype html>${doc.documentElement.outerHTML}` })
+}
+
+window.fumettarioSaveFile = async (name, text) => {
+  const path = name.replace(/[\\/:*?"<>|]/g, '_')
+  const { uri } = await Filesystem.writeFile({ path, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 })
+  try {
+    await Share.share({ title: path, files: [uri] })
+  } catch (error) {
+    if (!/cancel/i.test(error.message)) throw error
+  }
+}
 // stesso nome di dispositivo della pagina strumenti
 function deviceId() {
   let id = localStorage.getItem('deviceId')

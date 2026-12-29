@@ -1,6 +1,7 @@
 // Gestori delle chiamate /api per l'app del telefono (sola lettura nella prima versione).
 // Ogni gestore riproduce la risposta del corrispondente router Python.
 import { update } from './issues.js'
+import { deleteIssueIfOrphan } from './lists.js'
 import { HttpError } from './router.js'
 import { selectEntities, selectObjects } from './serialize.js'
 
@@ -141,9 +142,11 @@ export function registerHandlers(router, { store, locales }) {
     return oneCopy(run, params.id)
   })
   router.add('DELETE', '/api/copies/:id', async ({ run, params }) => {
-    if (!(await oneCopy(run, params.id))) throw new HttpError(404, 'Copia non trovata')
+    const copy = await oneCopy(run, params.id)
+    if (!copy) throw new HttpError(404, 'Copia non trovata')
     await run('DELETE FROM loans WHERE copy_id = ?', [Number(params.id)])
     await run('DELETE FROM copies WHERE id = ?', [Number(params.id)])
+    await deleteIssueIfOrphan(run, copy.issue_id)
     return { ok: true }
   })
   router.add('GET', '/api/series', async ({ run }) => selectObjects(run, 'series', 'ORDER BY s.title'))

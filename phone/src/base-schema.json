@@ -1,0 +1,263 @@
+{
+ "format": 1,
+ "sync_schema": "3",
+ "tables": [
+  {
+   "name": "characters",
+   "sql": "CREATE TABLE characters (\n\tid INTEGER NOT NULL, \n\tissue_id INTEGER NOT NULL, \n\tname VARCHAR NOT NULL, \n\tsort_name VARCHAR, \n\treal_name VARCHAR, uuid TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(issue_id) REFERENCES issue (id)\n)"
+  },
+  {
+   "name": "copies",
+   "sql": "CREATE TABLE copies (\n\tid INTEGER NOT NULL, \n\tissue_id INTEGER NOT NULL, \n\tstatus VARCHAR NOT NULL, \n\tcondition VARCHAR, \n\tpurchase_price FLOAT, \n\tpurchase_date DATE, \n\testimated_value FLOAT, \n\tnotes VARCHAR, \n\trating INTEGER, \n\tstorage_box VARCHAR, \n\towner VARCHAR, \n\tis_read BOOLEAN NOT NULL, \n\ttimes_read INTEGER NOT NULL, \n\tread_date DATE, \n\tpurchase_currency VARCHAR NOT NULL, \n\testimated_currency VARCHAR NOT NULL, uuid TEXT, sync_ts INTEGER, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(issue_id) REFERENCES issue (id)\n)"
+  },
+  {
+   "name": "creators",
+   "sql": "CREATE TABLE creators (\n\tid INTEGER NOT NULL, \n\tissue_id INTEGER NOT NULL, \n\trole VARCHAR NOT NULL, \n\tname VARCHAR NOT NULL, \n\tsort_name VARCHAR, uuid TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(issue_id) REFERENCES issue (id)\n)"
+  },
+  {
+   "name": "issue",
+   "sql": "CREATE TABLE issue (\n\tid INTEGER NOT NULL, \n\tseries_id INTEGER NOT NULL, \n\tnumber VARCHAR NOT NULL, \n\ttitle VARCHAR, \n\trelease_date DATE, \n\tauthors VARCHAR, \n\tbarcode VARCHAR, \n\tcover_url VARCHAR, \n\tsubtitle VARCHAR, \n\tplot VARCHAR, \n\tgenres VARCHAR, \n\tpages INTEGER, \n\tlanguage VARCHAR, \n\tcolor VARCHAR, \n\tformat VARCHAR, \n\tpublisher VARCHAR, \n\ttpb BOOLEAN NOT NULL, \n\tvariant VARCHAR, \n\tpub_day INTEGER, \n\tpub_month INTEGER, \n\tpub_year INTEGER, \n\tcover_price FLOAT, \n\tback_cover_url VARCHAR, \n\tdimensions VARCHAR, \n\tcover_currency VARCHAR NOT NULL, uuid TEXT, sync_ts INTEGER, cover_hash TEXT, back_cover_hash TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(series_id) REFERENCES series (id)\n)"
+  },
+  {
+   "name": "list_values",
+   "sql": "CREATE TABLE list_values (\n\tid INTEGER NOT NULL, \n\tkind VARCHAR NOT NULL, \n\tname VARCHAR NOT NULL, sync_ts INTEGER, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+   "name": "loans",
+   "sql": "CREATE TABLE loans (\n\tid INTEGER NOT NULL, \n\tcopy_id INTEGER NOT NULL, \n\tissue_id INTEGER NOT NULL, \n\tborrower VARCHAR NOT NULL, \n\tloan_date DATE NOT NULL, \n\tnotes VARCHAR, \n\treturned_date DATE, \n\treturn_notes VARCHAR, uuid TEXT, sync_ts INTEGER, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+   "name": "publisher",
+   "sql": "CREATE TABLE publisher (\n\tid INTEGER NOT NULL, \n\tname VARCHAR NOT NULL, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+   "name": "saved_filters",
+   "sql": "CREATE TABLE saved_filters (\n\tid INTEGER NOT NULL, \n\tname VARCHAR NOT NULL, \n\tdefinition VARCHAR NOT NULL, uuid TEXT, sync_ts INTEGER, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+   "name": "series",
+   "sql": "CREATE TABLE series (\n\tid INTEGER NOT NULL, \n\ttitle VARCHAR NOT NULL, \n\tpublisher_id INTEGER, \n\tstart_year INTEGER, \n\tnotes VARCHAR, uuid TEXT, sync_ts INTEGER, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(publisher_id) REFERENCES publisher (id)\n)"
+  },
+  {
+   "name": "stories",
+   "sql": "CREATE TABLE stories (\n\tid INTEGER NOT NULL, \n\tissue_id INTEGER NOT NULL, \n\tposition INTEGER NOT NULL, \n\ttitle VARCHAR, \n\tissue_number VARCHAR, \n\tstart_page INTEGER NOT NULL, \n\tpages INTEGER, \n\tcolor VARCHAR, \n\trating INTEGER, \n\tplot VARCHAR, \n\tnotes VARCHAR, \n\timage_url VARCHAR, \n\tupdated_at VARCHAR, uuid TEXT, sync_ts INTEGER, image_hash TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(issue_id) REFERENCES issue (id)\n)"
+  },
+  {
+   "name": "story_characters",
+   "sql": "CREATE TABLE story_characters (\n\tid INTEGER NOT NULL, \n\tstory_id INTEGER NOT NULL, \n\tname VARCHAR NOT NULL, \n\tsort_name VARCHAR, \n\treal_name VARCHAR, uuid TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(story_id) REFERENCES stories (id)\n)"
+  },
+  {
+   "name": "story_creators",
+   "sql": "CREATE TABLE story_creators (\n\tid INTEGER NOT NULL, \n\tstory_id INTEGER NOT NULL, \n\trole VARCHAR NOT NULL, \n\tname VARCHAR NOT NULL, \n\tsort_name VARCHAR, uuid TEXT, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(story_id) REFERENCES stories (id)\n)"
+  },
+  {
+   "name": "story_extra_images",
+   "sql": "CREATE TABLE story_extra_images (id INTEGER PRIMARY KEY AUTOINCREMENT, story_id INTEGER NOT NULL, image_url TEXT NOT NULL)"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "ix_characters_issue_id",
+   "table": "characters",
+   "sql": "CREATE INDEX ix_characters_issue_id ON characters (issue_id)"
+  },
+  {
+   "name": "ix_characters_name",
+   "table": "characters",
+   "sql": "CREATE INDEX ix_characters_name ON characters (name)"
+  },
+  {
+   "name": "ix_copies_issue_id",
+   "table": "copies",
+   "sql": "CREATE INDEX ix_copies_issue_id ON copies (issue_id)"
+  },
+  {
+   "name": "ix_creators_issue_id",
+   "table": "creators",
+   "sql": "CREATE INDEX ix_creators_issue_id ON creators (issue_id)"
+  },
+  {
+   "name": "ix_creators_name",
+   "table": "creators",
+   "sql": "CREATE INDEX ix_creators_name ON creators (name)"
+  },
+  {
+   "name": "ix_issue_barcode",
+   "table": "issue",
+   "sql": "CREATE INDEX ix_issue_barcode ON issue (barcode)"
+  },
+  {
+   "name": "ix_issue_series_id",
+   "table": "issue",
+   "sql": "CREATE INDEX ix_issue_series_id ON issue (series_id)"
+  },
+  {
+   "name": "ix_list_values_kind",
+   "table": "list_values",
+   "sql": "CREATE INDEX ix_list_values_kind ON list_values (kind)"
+  },
+  {
+   "name": "ix_loans_borrower",
+   "table": "loans",
+   "sql": "CREATE INDEX ix_loans_borrower ON loans (borrower)"
+  },
+  {
+   "name": "ix_loans_copy_id",
+   "table": "loans",
+   "sql": "CREATE INDEX ix_loans_copy_id ON loans (copy_id)"
+  },
+  {
+   "name": "ix_loans_issue_id",
+   "table": "loans",
+   "sql": "CREATE INDEX ix_loans_issue_id ON loans (issue_id)"
+  },
+  {
+   "name": "ix_publisher_name",
+   "table": "publisher",
+   "sql": "CREATE UNIQUE INDEX ix_publisher_name ON publisher (name)"
+  },
+  {
+   "name": "ix_saved_filters_name",
+   "table": "saved_filters",
+   "sql": "CREATE INDEX ix_saved_filters_name ON saved_filters (name)"
+  },
+  {
+   "name": "ix_series_title",
+   "table": "series",
+   "sql": "CREATE INDEX ix_series_title ON series (title)"
+  },
+  {
+   "name": "ix_stories_issue_id",
+   "table": "stories",
+   "sql": "CREATE INDEX ix_stories_issue_id ON stories (issue_id)"
+  },
+  {
+   "name": "ix_story_characters_story_id",
+   "table": "story_characters",
+   "sql": "CREATE INDEX ix_story_characters_story_id ON story_characters (story_id)"
+  },
+  {
+   "name": "ix_story_creators_story_id",
+   "table": "story_creators",
+   "sql": "CREATE INDEX ix_story_creators_story_id ON story_creators (story_id)"
+  }
+ ],
+ "lists": [
+  [
+   "genre",
+   "Avventura"
+  ],
+  [
+   "genre",
+   "Commedia"
+  ],
+  [
+   "genre",
+   "Crimine"
+  ],
+  [
+   "genre",
+   "Fantascientifico"
+  ],
+  [
+   "genre",
+   "Fantasy"
+  ],
+  [
+   "genre",
+   "Fantawestern"
+  ],
+  [
+   "genre",
+   "Giallo"
+  ],
+  [
+   "genre",
+   "Guerra"
+  ],
+  [
+   "genre",
+   "Horror"
+  ],
+  [
+   "genre",
+   "Postapocalittico"
+  ],
+  [
+   "genre",
+   "Thriller"
+  ],
+  [
+   "genre",
+   "Western"
+  ],
+  [
+   "format",
+   "Spillato"
+  ],
+  [
+   "format",
+   "Brossurato"
+  ],
+  [
+   "format",
+   "Cartonato"
+  ],
+  [
+   "format",
+   "Rivista"
+  ],
+  [
+   "format",
+   "Tascabile"
+  ],
+  [
+   "language",
+   "Italiano"
+  ],
+  [
+   "language",
+   "Inglese"
+  ],
+  [
+   "language",
+   "Francese"
+  ],
+  [
+   "language",
+   "Spagnolo"
+  ],
+  [
+   "language",
+   "Tedesco"
+  ],
+  [
+   "language",
+   "Giapponese"
+  ],
+  [
+   "color",
+   "Bianco e nero"
+  ],
+  [
+   "color",
+   "A colori"
+  ],
+  [
+   "color",
+   "Bianco e nero con parti a colori"
+  ],
+  [
+   "publisher",
+   "Sergio Bonelli Editore"
+  ],
+  [
+   "publisher",
+   "Panini Comics"
+  ],
+  [
+   "publisher",
+   "Star Comics"
+  ]
+ ]
+}

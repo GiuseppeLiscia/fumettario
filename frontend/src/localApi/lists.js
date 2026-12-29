@@ -65,6 +65,15 @@ const storeValue = async (run, kind, name) => {
 }
 const forget = (run, kind, name) => run('DELETE FROM list_values WHERE kind = ? AND name = ?', [kind, name])
 
+// albo rimasto senza copie: se ne va con storie, autori, personaggi e immagini
+export async function deleteIssueIfOrphan(run, id) {
+  if ((await run('SELECT id FROM copies WHERE issue_id = ? LIMIT 1', [id])).length) return
+  await ensureGallery(run)
+  for (const table of ['story_creators', 'story_characters', 'story_extra_images']) await run(`DELETE FROM ${table} WHERE story_id IN (SELECT id FROM stories WHERE issue_id = ?)`, [id])
+  for (const table of ['stories', 'creators', 'characters']) await run(`DELETE FROM ${table} WHERE issue_id = ?`, [id])
+  await run('DELETE FROM issue WHERE id = ?', [id])
+}
+
 // elimina una serie con i suoi albi, le copie, i prestiti, le storie e le persone
 async function deleteSeries(run, id) {
   await ensureGallery(run)

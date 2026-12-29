@@ -14,6 +14,7 @@ import { setImageResolver } from '../../frontend/src/localApi/serialize.js'
 import { closeTopLayer } from './back.js'
 import { openPhoneDb } from './sqlite-db.js'
 import { openThumbFiles } from './thumb-files.js'
+import { showWelcome } from './welcome.js'
 import { uuid4 } from '../../frontend/src/sync/util.js'
 
 const googleAuth = registerPlugin('GoogleAuth')
@@ -77,15 +78,20 @@ function rememberMissing(call) {
 
 async function start() {
   const db = await openPhoneDb('fumettario')
-  const has = await db.run("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'issue'")
-  if (!has[0][0]) {
-    window.location.replace('index.html?messaggio=vuoto') // niente dati: si torna alla pagina per sincronizzare
-    return
-  }
   // copertine: le miniature scaricate sul telefono prendono il posto degli indirizzi dell'albo
   const thumbs = await openThumbFiles().catch(() => null)
   if (thumbs) setImageResolver((hash) => thumbs.url(hash))
   const cloud = thumbs && { db, files: thumbs, deviceId, authorize: async (options) => (await googleAuth.authorize(options)).accessToken }
+  // telefono mai sincronizzato e senza albi: schermata di benvenuto
+  const has = await db.run("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'issue'")
+  const ready = has[0][0]
+    && (store.get('collection') || (await db.run('SELECT count(*) FROM issue'))[0][0]
+      || (await db.run("SELECT value FROM sync_meta WHERE key = 'cloud_id'").catch(() => [])).length)
+  if (!ready) {
+    if (!cloud) throw new Error('Memoria delle immagini non disponibile')
+    showWelcome({ ...cloud, store })
+    return
+  }
   window.fetch = createLocalFetch({ lock: appLock, gcd: gcdIndex, cloud, images: thumbs, run: db.run, transaction: db.transaction, locales, store, realFetch: window.fetch.bind(window), onMissing: rememberMissing })
   await initI18n().catch(() => {})
   // tasto indietro: chiude finestra, menu o dettaglio; se non c'è nulla da chiudere l'app va in secondo piano

@@ -72,10 +72,13 @@ export function registerSyncHandlers(router, { store, cloud }) {
     const work = async () => {
       const drive = storage()
       // prima le foto nuove, così il computer le trova quando riceve i dati
-      const library = (await cloud.db.run("SELECT value FROM sync_meta WHERE key = 'library_id'"))[0]?.[0]
+      // solo se già collegato: una collezione nata sul telefono potrebbe ancora unirsi a un'altra libreria
+      const meta = Object.fromEntries(await cloud.db.run('SELECT key, value FROM sync_meta'))
+      const library = meta.cloud_id ? meta.library_id : null
       say('Invio delle copertine nuove…')
-      const sent = library ? await uploadPending({ store, files: cloud.files, storage: drive, library }) : 0
+      let sent = library ? await uploadPending({ store, files: cloud.files, storage: drive, library }) : 0
       const stats = await sync(cloud.db, drive, cloud.deviceId(), { adopt, name: NAME, progress: say })
+      sent += await uploadPending({ store, files: cloud.files, storage: drive, library: stats.library_id })
       await syncGallery({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files })
       const thumbs = await downloadThumbs({ run: cloud.db.run, storage: drive, library: stats.library_id, files: cloud.files, progress: say })
       return {

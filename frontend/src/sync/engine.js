@@ -622,6 +622,19 @@ async function resetCursors(ctx) {
   ctx.stats.full_resync = true
 }
 
+// Struttura delle tabelle per chi scarica da zero (come export_schema di sync_engine.py)
+async function publishSchema(run, storage, lib) {
+  const path = `${ROOT}/${lib}/schema.json`
+  if ((await storage.read(path)) !== null) return // quella del computer non si tocca
+  const own = "name NOT LIKE 'sqlite!_%' ESCAPE '!'"
+  const tables = await run(`SELECT name, sql FROM sqlite_master WHERE type = 'table' AND ${own} AND name NOT LIKE 'sync!_%' ESCAPE '!' AND name != 'android_metadata' ORDER BY name`)
+  const indexes = await run(`SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL AND ${own} AND name NOT LIKE 'ux!_%' ESCAPE '!' ORDER BY name`)
+  await storage.write(path, toBytes(canon({
+    format: 1, sync_schema: SCHEMA_VERSION,
+    tables: tables.map(([name, sql]) => ({ name, sql })), indexes: indexes.map(([name, table, sql]) => ({ name, table, sql })),
+  })))
+}
+
 async function ensureLibrary(ctx, storage, deviceId, adopt, name) {
   let lib = await libraryId(ctx.run)
   let raw = await storage.read(`${ROOT}/${lib}/library.json`)
@@ -717,6 +730,7 @@ export async function sync(db, storage, deviceId, { adopt = null, name = null, p
     }
     await setMeta(ctx, 'last_sync', now())
   })
+  await publishSchema(db.run, storage, lib)
   stats.compacted = await compact(storage, lib, deviceId)
   stats.library_id = lib
   return stats

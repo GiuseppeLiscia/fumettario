@@ -2,6 +2,10 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
+    <!-- l'app si apre sulla collezione; la pagina strumenti si raggiunge con un indirizzo «?…» -->
+    <script>
+      if (!window.location.search) window.location.replace('app.html')
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Fumettario – prova sul telefono</title>
     <style>

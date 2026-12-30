@@ -1,5 +1,5 @@
 {
-  "appId": "it.fumettario.prova",
-  "appName": "Fumettario Prova",
+  "appId": "it.fumettario.app",
+  "appName": "Fumettario",
   "webDir": "dist"
 }

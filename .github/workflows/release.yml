@@ -36,6 +36,13 @@ jobs:
           $v = "${{ github.ref_name }}".TrimStart("v")
           "version=$v" >> $env:GITHUB_OUTPUT
 
+      - name: Client Google incorporato (dal segreto del repository GOOGLE_CLOUD_CLIENT)
+        shell: pwsh
+        env:
+          CLIENT: ${{ secrets.GOOGLE_CLOUD_CLIENT }}
+        run: |
+          if ($env:CLIENT) { [IO.File]::WriteAllText("backend/cloud_client.json", $env:CLIENT) }
+
       - name: Costruisci l'installatore
         shell: pwsh
         run: |

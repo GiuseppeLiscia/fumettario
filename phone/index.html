@@ -2,46 +2,8 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <!-- l'app si apre sulla collezione; la pagina strumenti si raggiunge con un indirizzo «?…» -->
-    <script>
-      if (!window.location.search) window.location.replace('app.html')
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Fumettario – prova sul telefono</title>
-    <style>
-      body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); }
-      h1 { font-size: 1.2rem; margin: 0 0 8px; }
-      h2 { font-size: 1rem; margin: 16px 0 6px; }
-      button, select, input { font-size: 1rem; padding: 8px; margin: 2px 0; max-width: 100%; box-sizing: border-box; }
-      input { width: 100%; }
-      pre { background: #111; color: #9f9; padding: 8px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-word; min-height: 8rem; }
-    </style>
+    <meta http-equiv="refresh" content="0;url=app.html" />
+    <title>Fumettario</title>
   </head>
-  <body>
-    <h1>Fumettario – prova sul telefono</h1>
-
-    <h2>1. SQLite nel telefono</h2>
-    <button id="btn-sqlite">Prova SQLite</button>
-
-    <h2>2. Google Drive</h2>
-    <input id="token" placeholder="Token di accesso (dal comando «token» sul PC)" autocomplete="off" />
-    <button id="btn-paste">Incolla dagli appunti</button>
-    <button id="btn-libs">Elenca le librerie nel cloud</button>
-    <select id="libs"></select>
-
-    <h2>3. Sincronizzazione</h2>
-    <button id="btn-sync">Sincronizza</button>
-    <button id="btn-thumbs">Scarica le miniature delle copertine</button>
-    <button id="btn-edit">Modifica di prova (cambia il titolo del primo albo)</button>
-    <button id="btn-reset">Cancella il database del telefono</button>
-
-    <h2>4. L'app vera</h2>
-    <a href="app.html"><button type="button">Apri la collezione</button></a>
-    <button id="btn-missing" type="button">Chiamate non ancora disponibili</button>
-
-    <h2>Risultato</h2>
-    <button id="btn-copy">Copia il risultato</button>
-    <pre id="log"></pre>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+  <body></body>
 </html>

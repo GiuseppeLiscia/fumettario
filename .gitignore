@@ -23,3 +23,8 @@ release/
 # segreti
 .env
 *.prima-*
+
+*.jks
+keystore.properties
+
+backend/cloud_client.json

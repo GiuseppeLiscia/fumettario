@@ -1,7 +1,7 @@
 # Costruisce l'installatore di Fumettario per Windows.
 # Uso, dalla cartella del progetto:  .\build_windows.ps1 -Version 0.1.0
 param(
-    [string]$Version = "0.4.0",
+    [string]$Version = "0.5.0",
     [string]$Python = "$PSScriptRoot\backend\.venv\Scripts\python.exe",
     [string]$Iscc = ""
 )
@@ -36,6 +36,10 @@ Write-Host "2/3 Programma"
 Push-Location "$root\backend"
 & $Python -m pip install -r requirements.txt pyinstaller
 Check "pip install"
+# client Google incorporato (il file non va in Git): senza, chi installa deve crearsene uno
+$google = @()
+if (Test-Path "cloud_client.json") { $google = @('--add-data', 'cloud_client.json;.') }
+else { Write-Warning "backend\cloud_client.json non trovato: installatore senza accesso Google incorporato" }
 & $Python -m PyInstaller --noconfirm --clean --noconsole --name Fumettario `
     --icon "$root\installer\fumettario.ico" `
     --add-data "$root\frontend\dist;frontend\dist" `
@@ -43,6 +47,7 @@ Check "pip install"
     --collect-submodules uvicorn `
     --hidden-import pystray._win32 `
     --hidden-import reset_password `
+    @google `
     run.py
 Check "PyInstaller"
 Pop-Location
